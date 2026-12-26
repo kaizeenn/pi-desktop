@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { click, config, home, js, launch, model, press, project, quit, run, see, shot, sleep, until } from './harness.mjs'
+import { click, config, home, js, launch, model, motion, press, project, quit, run, see, shot, sleep, until } from './harness.mjs'
 
 mkdirSync(join(home, '.pi/agent'), { recursive: true })
 writeFileSync(join(home, '.pi/agent/models.json'), JSON.stringify({ providers: { uji: { baseUrl: `http://127.0.0.1:${model.port}/v1`, api: 'openai-completions', apiKey: 'rahasia', models: [{ id: 'model-a' }] } } }))
@@ -26,6 +26,7 @@ await run(async () => {
   await see('Selamat malam,')
   // Di layar uji tidak ada pengelola jendela, jadi jendelanya tidak pernah mendapat fokus dan gerakannya berhenti.
   await js(`document.hasFocus = () => true`)
+  await motion()
   assert.ok(await js(`return !!document.querySelector('.petArt.kucing') && !document.querySelector('.world')`), 'bawaannya tetap pegunungan dan kucing')
   await page()
   await loaded('.pick .view[style*=url]')

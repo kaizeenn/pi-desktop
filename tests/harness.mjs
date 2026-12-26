@@ -130,6 +130,7 @@ export async function shot(name) {
 }
 /** Foto seluruh layar, termasuk halaman browser bawaan yang tidak ikut di `shot`. */
 export const screen = (file) => (windows ? edge.screen(file) : execFileSync('import', ['-window', 'root', file]))
+export const motion = () => windows && edge.motion()
 export const quit = () => wd('DELETE', session)
 
 /** Jalankan skenario lalu bersihkan semuanya, berhasil atau tidak. */

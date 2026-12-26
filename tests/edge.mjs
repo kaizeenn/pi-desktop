@@ -41,6 +41,12 @@ async function connect() {
   throw new Error(`Aplikasi tidak terbuka (kode ${app.exitCode})`)
 }
 
+/** Windows Server mematikan animasi sistem, dan aplikasi menghormatinya. Di komputer biasa animasinya hidup. */
+export const motion = async () => {
+  console.log('animasi sistem dimatikan:', await evaluate(`return matchMedia('(prefers-reduced-motion: reduce)').matches`))
+  await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] })
+}
+
 async function evaluate(script, args = []) {
   const real = args.map((a) => (a?.[ELEMENT] ? `window.__wd[${a[ELEMENT]}]` : JSON.stringify(a ?? null)))
   const { result, exceptionDetails } = await cdp('Runtime.evaluate', {
