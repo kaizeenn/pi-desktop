@@ -1,0 +1,55 @@
+# Membuat paket pacman di Arch Linux, memasangnya, lalu menjalankan tes di sana.
+name: Arch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: arch-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  buat:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 40
+    steps:
+      - run: pacman -Syu --noconfirm --needed git github-cli cargo nodejs npm webkit2gtk-4.1 webkitgtk-6.0 gtk3 gst-plugins-good gst-plugins-bad gst-libav xorg-server-xvfb xdotool imagemagick mesa ttf-dejavu tar xdg-utils less vim
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
+        with:
+          path: src-tauri/target
+          key: arch-${{ hashFiles('src/**', 'src-tauri/src/**', 'src-tauri/Cargo.lock') }}
+          restore-keys: arch-
+      - name: Buat paket
+        run: |
+          useradd -m tukang; chown -R tukang .
+          cd packaging/arch && su tukang -c 'makepkg --noconfirm' && ls -la *.pkg.tar.zst
+      - name: Pasang
+        run: |
+          pacman -U --noconfirm packaging/arch/*.pkg.tar.zst
+          pacman -Ql pi-desktop; ldd /usr/bin/pi-desktop | grep 'not found' && exit 1; which WebKitWebDriver
+      - uses: actions/upload-artifact@v5
+        with: { name: paket, path: packaging/arch/*.pkg.tar.zst }
+      - name: Tes
+        run: |
+          export PI_DESKTOP_BIN=/usr/bin/pi-desktop USER=root; gagal=0; mkdir -p foto
+          chown -R root .
+          for t in e2e split editor files long browser english terminal wheel crash; do
+            echo "=== $t"; timeout 240 xvfb-run -a -s '-screen 0 1360x860x24' dbus-run-session node tests/$t.mjs foto/$t > foto/$t.txt 2>&1 || gagal=1
+            grep -E '✓|^Semua' foto/$t.txt || true; grep -E 'Error|Tidak terjadi|mjs:' foto/$t.txt | head -12 || true
+          done
+          exit $gagal
+        shell: bash
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: foto-arch, path: foto }
+      - name: Taruh di draf rilis
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          v=v$(node -p "require('./package.json').version"); tar czf foto-arch.tar.gz foto
+          gh release view $v > /dev/null 2>&1 || gh release create $v --draft --title "Pi Desktop $v" --notes ''
+          for f in packaging/arch/*.pkg.tar.zst foto-arch.tar.gz; do gh release upload $v "$f" --clobber; done

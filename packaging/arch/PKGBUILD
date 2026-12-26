@@ -1,0 +1,36 @@
+# Paket pacman dari kode di folder ini. Pakai: cd packaging/arch && makepkg -si
+pkgname=pi-desktop
+pkgver=0.0.0
+pkgrel=1
+pkgdesc='Aplikasi desktop untuk pi coding agent'
+arch=(x86_64)
+license=(MIT)
+depends=(webkit2gtk-4.1 gtk3 libsoup3 glib2 cairo gdk-pixbuf2 dbus gcc-libs glibc hicolor-icon-theme xdg-utils)
+makedepends=(cargo nodejs npm)
+optdepends=('gst-plugins-good: video di browser bawaan'
+  'gst-plugins-bad: video di browser bawaan'
+  'gst-libav: video H.264 dan AAC di browser bawaan'
+  'git: riwayat dan perubahan file'
+  'libreoffice-fresh: pratinjau dokumen Office')
+options=(!debug !lto)
+_root="$startdir/../.."
+
+pkgver() {
+  sed -n 's/.*"version": "\(.*\)".*/\1/p' "$_root/src-tauri/tauri.conf.json" | head -1
+}
+
+build() {
+  cd "$_root"
+  npm ci
+  npx tauri build --no-bundle
+}
+
+package() {
+  cd "$_root/src-tauri"
+  install -Dm755 target/release/pi-desktop "$pkgdir/usr/bin/pi-desktop"
+  install -Dm644 icons/32x32.png "$pkgdir/usr/share/icons/hicolor/32x32/apps/pi-desktop.png"
+  install -Dm644 icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/pi-desktop.png"
+  install -Dm644 icons/128x128@2x.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/pi-desktop.png"
+  install -Dm644 icons/icon.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/pi-desktop.png"
+  install -Dm644 "$startdir/pi-desktop.desktop" "$pkgdir/usr/share/applications/pi-desktop.desktop"
+}

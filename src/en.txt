@@ -1,0 +1,597 @@
+Navigasi|Navigation
+Tutup panel samping|Close sidebar
+Buka panel samping|Open sidebar
+Percakapan baru|New chat
+Cari percakapan|Search chats
+Proyek|Projects
+Tambah proyek|Add project
+Terbaru|Recent
+Semua percakapan|All chats
+Pilihan percakapan|Chat options
+Belum ada percakapan|No chats yet
+Lihat semua|View all
+Pengaturan|Settings
+Tab terbuka|Open tabs
+Tutup tab|Close tab
+Tab baru|New tab
+Tema gelap|Dark theme
+Tema terang|Light theme
+Detail proyek|Project details
+Sapa Pi|Say hi to Pi
+Selamat malam,|Good evening,
+Selamat siang,|Good afternoon,
+Salin kode|Copy code
+Percakapan|Chat
+Izinkan sekali|Allow once
+Tolak|Deny
+Atur izin|Manage permissions
+Salin|Copy
+Edit pesan|Edit message
+Pi sedang berpikir…|Pi is thinking…
+Lepas|Remove
+Tulis pesan untuk Pi, atau ketik / untuk perintah...|Message Pi, or type / for commands...
+Pesan untuk Pi|Message Pi
+Lampirkan file atau gunakan prompt|Attach files or use a prompt
+Mode izin|Permission mode
+Pilih model|Select model
+Tingkat berpikir|Reasoning effort
+Hentikan|Stop
+Kirim pesan|Send message
+Tinjau kode|Review code
+Cari bug|Find bugs
+Buat dokumentasi|Write docs
+Cari ide|Brainstorm
+konteks|context
+Tutup panel|Close panel
+Tanya dulu|Ask first
+Izinkan edit|Allow edits
+Otomatis|Automatic
+Tinggi|High
+Sedang|Medium
+Rendah|Low
+Model untuk tab ini|Model for this tab
+Lampirkan file|Attach files
+Kelola prompt|Manage prompts
+Folder kerja|Working folder
+Atur izin perintah|Command permissions
+Lihat pemakaian|View usage
+Tutup|Close
+Simpan|Save
+Ubah judul|Rename
+Hapus percakapan|Delete chat
+Hapus|Delete
+Batal|Cancel
+Tambah|Add
+Tambahkan|Add
+Nama proyek|Project name
+Lokasi folder|Folder path
+Judul percakapan|Chat title
+Cari judul atau isi pesan|Search titles or messages
+Umum|General
+Tampilan|Appearance
+Model dan provider|Models and providers
+Izin dan keamanan|Permissions and security
+Notifikasi|Notifications
+Instruksi|Instructions
+Extension dan skill|Extensions and skills
+Prompt tersimpan|Saved prompts
+Pemakaian|Usage
+Pintasan dan Tentang|Shortcuts and about
+Preferensi|Preferences
+Kemampuan Pi|Pi capabilities
+Aplikasi|Application
+Cari pengaturan|Search settings
+Tutup pengaturan|Close settings
+Folder, tab, keyboard, dan bahasa.|Folders, tabs, keyboard and language.
+Ruang kerja|Workspace
+Folder bawaan|Default folder
+Lokasi kerja untuk tab baru.|Working directory for new tabs.
+Pilih folder|Choose folder
+Buka lagi tab terakhir|Reopen previous tabs
+Pulihkan tab saat aplikasi dibuka.|Restore tabs on startup.
+Interaksi|Interaction
+Fungsi tombol Enter|Enter key behavior
+Shift + Enter untuk baris baru.|Shift + Enter for a new line.
+Ctrl + Enter untuk mengirim.|Ctrl + Enter to send.
+Baris baru|New line
+Bahasa antarmuka|Interface language
+Sesuaikan tampilan ruang kerjamu.|Customize your workspace.
+Tema|Theme
+Terang|Light
+Gelap|Dark
+Ikut sistem|System
+Warna aksen|Accent color
+Ilustrasi pemandangan|Landscape
+Malam di tema gelap, siang di tema terang.|Night in the dark theme, day in the light theme.
+Animasi|Animations
+Bintang, awan, burung, dan gerakan maskot.|Stars, clouds, birds and mascot motion.
+Ukuran huruf|Font size
+Lebar chat|Chat width
+Ringkas|Narrow
+Standar|Standard
+Lebar|Wide
+Kerapatan|Density
+Rapat|Compact
+Lega|Comfortable
+Pilih model untuk tab baru dan kelola akses provider.|Choose a default model and manage provider access.
+Model bawaan|Default model
+Untuk tab baru.|For new tabs.
+Model favorit|Favorite models
+Model kustom|Custom model
+Belum terhubung|Disconnected
+Hubungkan|Connect
+Putuskan|Disconnect
+Tentukan kapan Pi harus meminta persetujuan.|Choose when Pi should ask for permission.
+Tanyakan sebelum mengedit atau menjalankan perintah.|Ask before editing or running commands.
+Edit diperbolehkan. Perintah lainnya tetap ditanyakan.|Allow edits. Ask for other commands.
+Semua tindakan diizinkan kecuali yang ditolak.|Allow all actions except explicit denials.
+Uji perintah|Test command
+Selalu boleh|Always allow
+Hanya perintah yang sama persis.|Exact matches only.
+Selalu ditolak|Always deny
+Mengalahkan semua izin lain.|Overrides all other permissions.
+Folder tepercaya|Trusted folders
+Ketik perintah untuk melihat hasilnya.|Enter a command to preview the result.
+Perintah|Command
+Diizinkan|Allowed
+Ditolak|Denied
+Perlu izin|Needs approval
+Cocok dengan perintah yang selalu boleh.|Matches the allow list.
+Ada di daftar selalu ditolak.|Matches the deny list.
+Perintah ini belum diizinkan.|This command is not on the allow list.
+Mode otomatis aktif.|Automatic mode is on.
+Pilih kapan Pi perlu memberi tahu kamu.|Choose when Pi should notify you.
+Pi selesai|Pi finished
+Pi butuh izin|Pi needs approval
+Tugas gagal|Task failed
+Suara notifikasi|Notification sound
+Saat jawaban di tab lain sudah siap.|When an answer in another tab is ready.
+Ketika Pi menunggu persetujuanmu.|When Pi is waiting for your approval.
+Saat sebuah tugas tidak bisa diselesaikan.|When a task cannot be completed.
+Bunyikan nada singkat saat ada pemberitahuan.|Play a short sound with notifications.
+Sekarang|Now
+Tinjauan kode sudah siap.|Your code review is ready.
+Pi ingin menjalankan git log.|Pi wants to run git log.
+Koneksi ke provider terputus.|Provider disconnected.
+Contoh notifikasi|Notification preview
+Coba|Test
+Aturan kerja Pi untuk semua proyek atau satu folder.|Set rules for all projects or a single folder.
+Semua proyek|All projects
+Berkas instruksi|Instructions file
+Kelola kemampuan tambahan Pi.|Manage Pi’s extra capabilities.
+Tambah kemampuan|Add a capability
+Pasang|Install
+Hubungkan Pi dengan alat dan sumber data lain.|Connect Pi to other tools and data sources.
+Terhubung|Connected
+Tambah server|Add server
+Ketik / di kolom pesan untuk memanggil prompt.|Type / in the composer to use a prompt.
+Prompt baru|New prompt
+Nama perintah|Command name
+Isi prompt|Prompt body
+Ringkasan token dan biaya selama tujuh hari terakhir.|Tokens and costs over the last seven days.
+Hari|Day
+Biaya|Cost
+Total token|Total tokens
+Lokasi penyimpanan|Storage
+Ekspor percakapan|Export chats
+Ekspor JSON|Export JSON
+Kelola data|Manage data
+Bersihkan riwayat|Clear history
+Pilih batas usia percakapan.|Choose a cutoff for old chats.
+7 hari|7 days
+14 hari|14 days
+30 hari|30 days
+Hapus percakapan lama|Delete old chats
+Atur keyboard dan lihat informasi aplikasi.|Keyboard settings and app information.
+Pintasan|Shortcuts
+Pintasan bawaan|Default shortcuts
+Pulihkan|Restore
+Tentang|About
+Cek pembaruan|Check for updates
+Versi Pi|Pi version
+Tanpa berpikir|No thinking
+Minimal|Minimal
+Sangat tinggi|Very high
+Maksimal|Maximum
+Tinjau kode di proyek ini dan prioritaskan masalah yang bisa menyebabkan bug.|Review the code in this project and prioritize issues that could cause bugs.
+Bantu telusuri penyebab bug dan buat langkah untuk mereproduksinya.|Help me track down the cause of a bug and write steps to reproduce it.
+Buat dokumentasi README untuk proyek ini, mulai dari cara menjalankannya.|Write a README for this project, starting with how to run it.
+Beri tiga ide fitur baru untuk proyek ini beserta manfaatnya.|Suggest three new features for this project and what each one is good for.
+Tutup tab yang masih bekerja?|Close a tab that is still working?
+Hentikan dan tutup|Stop and close
+Pi masih mengerjakan sesuatu di tab ini. Percakapannya tetap tersimpan.|Pi is still working in this tab. The chat stays saved.
+Pilih folder proyek.|Choose a project folder.
+Pi bisa membaca dan mengubah file di dalam folder ini sesuai mode izin.|Pi can read and change files in this folder according to the permission mode.
+Proyek dihapus dari daftar. Isi foldernya tetap ada.|Project removed from the list. The folder itself is untouched.
+Hapus dari daftar|Remove from list
+Tidak ada percakapan yang cocok.|No matching chats.
+Judul perlu diisi.|Enter a title.
+Hapus percakapan?|Delete chat?
+akan dipindahkan ke tempat sampah.|will be moved to the trash.
+Belum ada proyek|No projects yet
+Butuh jawabanmu|Needs your answer
+Sedang bekerja|Working
+Selesai|Done
+Terminal|Terminal
+Miaw! Ketik / untuk melihat prompt favoritmu.|Meow! Type / to see your saved prompts.
+Ringkas percakapan agar hemat konteks|Summarize the chat to save context
+Mulai percakapan baru|Start a new chat
+Cari model|Search models
+Tidak ada model yang cocok.|No matching models.
+Belum ada model. Hubungkan provider dulu.|No models yet. Connect a provider first.
+Memuat…|Loading…
+Antre|Queued
+Beri arahan tambahan selagi Pi bekerja...|Add guidance while Pi is working...
+Prompt dan perintah|Prompts and commands
+Pi belum terpasang di komputer ini. Pasang lewat terminal, lalu buka ulang aplikasi.|Pi is not installed on this computer. Install it from a terminal, then reopen the app.
+Pilih folder proyek supaya Pi tahu tempat bekerja.|Choose a project folder so Pi knows where to work.
+Belum ada model. Hubungkan akun, API key, atau model kustom.|No models yet. Connect an account, an API key or a custom model.
+Hubungkan model|Connect a model
+Konteks|Context
+Belum ada konteks yang terpakai.|No context used yet.
+Biaya percakapan|Chat cost
+Ringkas percakapan|Summarize chat
+Cabang Git|Git branch
+Pemakaian konteks|Context usage
+Kirim|Send
+Ya|Yes
+Jawaban|Answer
+Teks|Text
+Pertanyaan dari extension|Question from an extension
+Masuk dengan akun|Sign in with an account
+Pakai API key|Use an API key
+Buka halaman login|Open sign-in page
+Menunggu…|Waiting…
+Lanjut|Continue
+Endpoint terhubung, tapi tidak punya model. Tambahkan ID model secara manual.|The endpoint responded but lists no models. Add a model ID manually.
+Jenis endpoint|Endpoint type
+Alamat endpoint|Endpoint URL
+Tersimpan, isi untuk mengganti|Saved, type to replace
+Kosongkan bila tidak perlu|Leave empty if not needed
+Nama provider|Provider name
+provider-saya|my-provider
+Ambil daftar model|Fetch model list
+Tambah ID model secara manual|Add a model ID manually
+Berpikir paling tinggi|Highest reasoning effort
+Konteks (token)|Context (tokens)
+Output (token)|Output (tokens)
+Bisa membaca gambar|Can read images
+Belum ada model|No model yet
+Konteks tab|Tab context
+Belum dipercaya|Not trusted yet
+Personalisasi|Personalization
+Instruksi proyek|Project instructions
+Koneksi MCP|MCP connections
+Perintah yang kamu ketik di sini langsung berjalan di folder|Commands you type here run directly in
+Berjalan…|Running…
+Kode keluar|Exit code
+Jalankan|Run
+Lihat apakah Pi boleh menjalankannya, tanpa menjalankannya|Check whether Pi may run it, without running it
+Uji izin|Test permission
+Data|Data
+Kelola percakapan yang tersimpan di komputer ini.|Manage chats stored on this computer.
+Tidak ada hasil.|No results.
+Pilih folder lain|Choose another folder
+Belum dipilih|Not chosen yet
+Nama panggilan|Display name
+Dipakai di sapaan tab baru.|Used in the new tab greeting.
+Perubahan tersimpan otomatis di komputer ini.|Changes are saved automatically on this computer.
+Lavender|Lavender
+Langit|Sky
+Mint|Mint
+Mawar|Rose
+Jingga|Orange
+Halo,|Hello,
+Perkecil teks|Smaller text
+Perbesar teks|Larger text
+Pilihan Pi|Pi’s choice
+Edit model kustom|Edit custom models
+Tingkat berpikir bawaan|Default reasoning effort
+Hapus favorit|Remove favorite
+Favoritkan|Add favorite
+Model muncul di sini setelah provider terhubung.|Models appear here once a provider is connected.
+alamat bawaan|default URL
+Hapus provider kustom?|Remove custom provider?
+Provider sendiri|Your own provider
+OpenAI, Anthropic, Ollama, atau endpoint lain yang kompatibel.|OpenAI, Anthropic, Ollama or any compatible endpoint.
+Provider|Providers
+Memuat provider…|Loading providers…
+Cari provider|Search providers
+Akun dan API key disimpan oleh Pi di komputer ini, sama dengan yang dipakai pi di terminal.|Pi stores accounts and API keys on this computer, shared with pi in the terminal.
+Isi perintahnya dulu.|Enter a command first.
+Perintah ini sudah ada di daftar.|This command is already listed.
+Pilih mode izin|Choose permission mode
+Tidak dijalankan|Not executed
+Pi boleh memuat extension, skill, dan pengaturan dari .pi di folder ini.|Pi may load extensions, skills and settings from .pi in this folder.
+Aturan mencocokkan teks perintah, jadi bukan pengaman penuh. Pi tetap berjalan dengan izin akunmu di komputer ini.|Rules compare command text, so they are not a full safeguard. Pi still runs with your account’s permissions on this computer.
+Dikirim lewat notifikasi desktop.|Sent as a desktop notification.
+Jenis notifikasi|Notification type
+Notifikasi ini sedang dimatikan.|This notification is turned off.
+Instruksi disimpan. Berlaku mulai pesan berikutnya.|Instructions saved. They apply from the next message.
+Buang perubahan?|Discard changes?
+Perubahan di editor belum disimpan.|The changes in the editor are not saved.
+Buang|Discard
+Lingkup instruksi|Instruction scope
+Belum disimpan|Not saved
+Tersimpan|Saved
+Tulis instruksi khusus di sini…|Write custom instructions here…
+Isi AGENTS.md|AGENTS.md contents
+Sumber paket|Package source
+Paket npm, git, atau folder di komputer. Extension bisa menjalankan kode dengan izin akunmu, jadi pasang hanya dari sumber yang kamu percaya.|An npm package, git repository or local folder. Extensions can run code with your account’s permissions, so only install from sources you trust.
+Aktifkan|Enable
+Paket|Packages
+Terpasang|Installed
+Belum terpasang di komputer ini|Not installed on this computer
+Hapus paket?|Remove package?
+Extension, skill, prompt, atau tema dalam satu paket.|Extensions, skills, prompts or themes in one package.
+Pasang paket|Install package
+Paket terpasang.|Package installed.
+Belum ada extension.|No extensions yet.
+Belum ada skill.|No skills yet.
+Daftar ini sama dengan yang dipakai pi di terminal. Perubahan berlaku mulai pesan berikutnya.|This list is shared with pi in the terminal. Changes apply from the next message.
+Nama server|Server name
+URL atau perintah|URL or command
+Variabel lingkungan berisi token (opsional)|Environment variable holding a token (optional)
+Server lokal dijalankan sebagai program di komputermu. Pakai hanya yang kamu percaya.|Local servers run as programs on your computer. Only use ones you trust.
+Gagal terhubung|Connection failed
+Perlu login|Sign-in needed
+Nonaktif|Off
+Tidak diketahui|Unknown
+Memeriksa…|Checking…
+Selesaikan login di browser.|Finish signing in in your browser.
+Hapus server?|Remove server?
+Server MCP|MCP server
+Lewat URL atau program lokal.|By URL or as a local program.
+Status diperiksa dengan menghubungi setiap server yang aktif saat halaman ini dibuka.|Status is checked by contacting every enabled server when this page opens.
+Isi prompt perlu diisi.|Enter the prompt text.
+Pakai $1 atau $@ untuk menyisipkan teks yang diketik setelah perintah.|Use $1 or $@ to insert the text typed after the command.
+Edit prompt|Edit prompt
+Hapus prompt?|Delete prompt?
+Lainnya|Other
+Model|Model
+Belum ada pemakaian dalam tujuh hari terakhir.|No usage in the last seven days.
+Dihitung dari percakapan yang tersimpan di komputer ini, termasuk yang dibuat lewat terminal. Biaya adalah perkiraan Pi dan bisa berbeda dari tagihan provider.|Counted from chats stored on this computer, including ones made in the terminal. Costs are Pi’s estimates and may differ from your provider’s bill.
+percakapan dalam format JSON.|chats in JSON format.
+Tersimpan di|Saved to
+Usia percakapan|Chat age
+Hapus semua percakapan|Delete all chats
+percakapan akan dipindahkan ke tempat sampah.|chats will be moved to the trash.
+Percakapan ini dipakai bersama dengan pi di terminal.|These chats are shared with pi in the terminal.
+Pindah tab|Switch tabs
+Buka tab ke-1 sampai 9|Open tabs 1 to 9
+Tampilkan panel samping|Toggle sidebar
+Hentikan Pi|Stop Pi
+Tekan kombinasi baru, misalnya Ctrl + J.|Press a new combination, such as Ctrl + J.
+Sertakan Ctrl atau Alt.|Include Ctrl or Alt.
+Kombinasi ini sudah dipakai.|This combination is already in use.
+Kembalikan ketiga pintasan yang bisa diubah.|Reset the three editable shortcuts.
+Pintasan dipulihkan.|Shortcuts restored.
+Versi|Version
+Pi belum terpasang.|Pi is not installed.
+versi|version
+tersedia|available
+sudah yang terbaru|up to date
+Pi sudah diperbarui.|Pi has been updated.
+Perbarui Pi|Update Pi
+Pembaruan di sini hanya untuk pi. Pi Desktop sendiri diperbarui dengan memasang paket barunya.|This only updates pi. Update Pi Desktop itself by installing its new package.
+Teks disalin|Text copied
+Pilih teks jawaban untuk menyalinnya.|Select the answer text to copy it.
+teks|text
+Gambar terlampir|Attached image
+Baca|Read
+Edit|Edit
+Tulis|Write
+Cari|Search
+Cari file|Find files
+Lihat folder|List folder
+Mode izinkan edit aktif.|Allow edits mode is on.
+Diizinkan sekali|Allowed once
+Aturan izin tetap sama.|Your permission rules are unchanged.
+Permintaan ini kamu tolak.|You denied this request.
+Gagal|Failed
+dtk|s
+Tindakan ini belum diizinkan.|This action is not allowed yet.
+Proses berpikir|Thinking
+Model gagal menjawab.|The model failed to answer.
+Respons dihentikan.|Response stopped.
+Percakapan sebelumnya diringkas|Earlier messages were summarized
+Ke pesan terbaru|Jump to latest
+Pi berhenti|Pi stopped
+Jalankan lagi|Start again
+Memadatkan percakapan agar muat di konteks…|Summarizing the chat to fit the context…
+Mencoba lagi|Retrying
+Folder ini sudah terdaftar.|This folder is already listed.
+pi tidak sedang berjalan|pi is not running
+Extension bermasalah|Extension problem
+Alamat endpoint tidak valid|Invalid endpoint URL
+Alamat harus http atau https|The URL must use http or https
+Berkas ini berubah di luar aplikasi. Buka ulang halaman ini supaya perubahan itu tidak tertimpa.|This file changed outside the app. Reopen this page so those changes are not overwritten.
+Endpoint tidak memberi daftar model|The endpoint did not return a model list
+Fitur ini butuh pi yang dipasang lewat npm.|This feature needs pi installed through npm.
+Folder tidak ditemukan|Folder not found
+Gagal memeriksa versi terbaru|Could not check the latest version
+Gagal memindahkan ke tempat sampah|Could not move to the trash
+Gagal menjalankan perintah|Could not run the command
+Gagal menjalankan pi|Could not start pi
+Gagal menyimpan pengaturan|Could not save settings
+Gunakan nama unik tanpa spasi, misalnya /tes.|Use a unique name without spaces, such as /test.
+Hanya tautan http(s) yang bisa dibuka|Only http(s) links can be opened
+Isi URL atau perintah server.|Enter a server URL or command.
+Isi alamat endpoint|Enter the endpoint URL
+Isi nama provider|Enter a provider name
+Isi sumber paket, misalnya npm:nama-paket.|Enter a package source, such as npm:package-name.
+Login dibatalkan|Sign-in cancelled
+Login gagal|Sign-in failed
+Nama server hanya boleh berisi huruf, angka, - dan _.|Server names may only contain letters, numbers, - and _.
+Nama server ini sudah dipakai.|This server name is already in use.
+Notifikasi desktop tidak tersedia|Desktop notifications are not available
+Percakapan tidak ditemukan|Chat not found
+Perintah gagal|Command failed
+Provider tidak ditemukan|Provider not found
+Server ini sudah tidak ada|This server no longer exists
+Tambahkan minimal satu model|Add at least one model
+Tunggu sampai perintah sebelumnya selesai.|Wait for the previous command to finish.
+Tampilan mengalami kesalahan|The interface ran into an error
+Percakapanmu tetap tersimpan. Muat ulang untuk melanjutkan.|Your chats are saved. Reload to continue.
+Muat ulang|Reload
+Gagal membuka browser|Could not open the browser
+MCP butuh pi 0.99 atau lebih baru. Perbarui di Pintasan dan Tentang.|MCP needs pi 0.99 or newer. Update it in Shortcuts and About.
+Pesan dari extension|Messages from extensions
+Pesan dari extension, ada yang baru|Messages from extensions, new
+Lepas untuk melampirkan|Drop to attach
+Untuk file selain gambar, seret ke jendela atau pakai tombol Tambah.|For files other than images, drag them into the window or use the Add button.
+Bersihkan|Clear
+Tampilkan lebih sedikit|Show less
+Bagi layar|Split view
+Buka di samping|Open beside
+Tutup sisi ini|Close this side
+Geser pembatas|Move divider
+Menyiapkan tindakan…|Preparing an action…
+Buka di kiri|Open on the left
+Buka di kanan|Open on the right
+Buka di sini|Open here
+Terminal baru|New terminal
+Tutup terminal|Close terminal
+Sembunyikan panel|Hide panel
+Perbesar panel|Maximize panel
+Kembalikan ukuran|Restore size
+Terminal terbuka|Open terminals
+Geser tinggi panel|Resize panel
+Shell berhenti dengan kode|The shell exited with code
+Ctrl+klik untuk membuka|Ctrl+click to open
+Browser|Browser
+Buka|Open
+Baca halaman|Read page
+Klik|Click
+Ketik|Type
+Pilih|Select
+Tekan tombol|Press key
+Gulir|Scroll
+Tunggu|Wait
+Potret halaman|Take screenshot
+Enter|Enter
+Situs|Site
+Izinkan di|Allow on
+Pi boleh memakai situs ini tanpa bertanya sampai aplikasi ditutup|Pi may use this site without asking until the app is closed
+Maju|Forward
+Hentikan pemuatan|Stop loading
+Alamat atau kata pencarian|Address or search
+Lampirkan tangkapan layar ke pesan|Attach a screenshot to the message
+Buka di browser komputer|Open in your browser
+Geser lebar browser|Resize browser
+Pi sedang memakai browser|Pi is using the browser
+Pi juga bisa memakainya. Minta saja, misalnya “buka localhost:3000 dan cek tampilannya”.|Pi can use it too. Just ask, for example “open localhost:3000 and check how it looks”.
+Alamat tidak dikenali.|The address was not recognized.
+Browser ditutup.|The browser was closed.
+Halaman tidak menjawab.|The page did not respond.
+Browser belum membuka halaman.|The browser has no page open yet.
+Gagal memotret halaman.|Could not capture the page.
+Halaman berhenti mendadak. Muat ulang untuk mencoba lagi.|The page crashed. Reload to try again.
+Hapus login situs dan mulai bersih|Clear site logins and start fresh
+Login dan data situs dihapus.|Site logins and data cleared.
+Periksa elemen|Inspect
+Lepas untuk melihat|Drop to view
+Tab browser|Browser tabs
+Kembali|Back
+Lampirkan ke pesan|Attach to message
+Buka file…|Open file…
+Buka dengan aplikasi lain|Open with another app
+Buka situs, server lokal, atau file di sini.|Open a website, a local server or a file here.
+Perkecil|Zoom out
+Perbesar|Zoom in
+Pas dengan panel|Fit to panel
+Lembar ini kosong.|This sheet is empty.
+Hanya sebagian yang ditampilkan:|Showing only part:
+baris|rows
+File ini panjang, jadi hanya bagian awalnya yang ditampilkan.|This file is long, so only the beginning is shown.
+Lihat hasil|View rendered
+Hanya teks dan gambarnya yang ditampilkan.|Only the text and images are shown.
+Lihat file|View file
+Lihat gambar|View image
+Lihat daftar tab|List tabs
+Gambar ini tidak bisa ditampilkan.|This image can't be shown.
+Dokumen ini tidak bisa dibaca.|This document can't be read.
+Spreadsheet ini tidak bisa dibaca.|This spreadsheet can't be read.
+Spreadsheet tidak bisa dibaca|The spreadsheet can't be read
+Presentasi ini tidak bisa dibaca.|This presentation can't be read.
+Pasang LibreOffice untuk melihatnya persis seperti aslinya.|Install LibreOffice to see it exactly like the original.
+Menyiapkan pratinjau…|Preparing preview…
+Jenis file ini butuh LibreOffice untuk ditampilkan.|LibreOffice is needed to show this type of file.
+Pasang LibreOffice, lalu muat ulang tab ini.|Install LibreOffice, then reload this tab.
+Belum ada pratinjau untuk jenis file ini.|There is no preview for this type of file yet.
+File tidak ditemukan|File not found
+File tidak ditemukan.|File not found.
+Yang ini bukan file.|This is not a file.
+File ini terlalu besar untuk pratinjau.|This file is too large to preview.
+LibreOffice tidak bisa membuka file ini.|LibreOffice can't open this file.
+LibreOffice terlalu lama membuka file ini.|LibreOffice took too long to open this file.
+LibreOffice gagal dijalankan|LibreOffice could not be started
+Gagal membuka file|Could not open the file
+Arahkan mouse|Point the mouse
+Geser|Drag
+Pi Desktop sebelumnya berhenti mendadak. Catatannya:|Pi Desktop stopped unexpectedly last time. Log:
+Tampilannya berhenti mendadak dan sudah dimuat ulang.|The interface stopped unexpectedly and was reloaded.
+File proyek|Project files
+Edit sebagai teks|Edit as text
+Buka di VS Code|Open in VS Code
+Ganti dengan|Replace with
+berikutnya|next
+sebelumnya|previous
+huruf besar/kecil|match case
+kata utuh|whole word
+Ganti|Replace
+Ganti semua|Replace all
+Ke baris|Go to line
+hasil saat ini|current match
+di baris|on line
+$ hasil diganti|$ matches replaced
+Hasil di baris $ diganti|Replaced match on line $
+Terima|Accept
+Kembalikan|Revert
+Isi file|File contents
+File ini terlalu besar untuk diedit di sini, jadi hanya bagian awalnya yang ditampilkan.|This file is too large to edit here, so only the beginning is shown.
+File ini bukan teks UTF-8, jadi hanya bisa dilihat supaya isinya tidak rusak.|This file is not UTF-8 text, so it is view-only to keep its contents intact.
+File ini juga berubah di komputer. Pilih dulu versi mana yang dipakai.|This file also changed on disk. Choose which version to keep first.
+File ini belum ada di Git.|This file is not in Git yet.
+Sama dengan commit terakhir.|Same as the last commit.
+File ini baru diubah.|This file was just changed.
+Editanmu dibandingkan dengan yang di komputer.|Your edits compared with the version on disk.
+Dibandingkan dengan commit terakhir.|Compared with the last commit.
+File ini juga berubah di komputer sejak kamu mengeditnya.|This file also changed on disk since you started editing.
+Pakai yang di komputer|Use the version on disk
+Pertahankan editanku|Keep my edits
+bagian|changes
+Perubahan sebelumnya|Previous change
+Perubahan berikutnya|Next change
+Baris|Line
+Kolom|Column
+Urungkan|Undo
+Ulangi|Redo
+Cari dan ganti|Find and replace
+Perubahan sejak commit terakhir|Changes since the last commit
+Nama file, misalnya app.ts:20|File name, for example app.ts:20
+Tidak ada file yang cocok.|No matching files.
+Simpan perubahan?|Save changes?
+punya perubahan yang belum disimpan.|has unsaved changes.
+Jangan simpan|Don't save
+Editanmu terlalu besar untuk dicadangkan. Simpan sebelum menutup aplikasi.|Your edits are too large to back up. Save before closing the app.
+Gagal menyimpan|Could not save
+VS Code tidak ditemukan di komputer ini.|VS Code was not found on this computer.
+memilih|select
+membuka|open
+menutup|close
+Pi butuh bantuanmu|Pi needs your help
+Kamu yang memegang browser|You have the browser
+Pi menunggu sampai kamu kembalikan.|Pi waits until you give it back.
+Pi menunggu kamu di browser.|Pi is waiting for you in the browser.
+Pi sedang memakai browser. Ambil alih kapan saja, misalnya untuk login.|Pi is using the browser. Take over any time, for example to log in.
+Ambil alih|Take over
+Kembalikan ke Pi|Give back to Pi
+Selesai, lanjutkan|Done, continue
+Minta bantuanmu|Ask for your help
+Tanya Pi|Ask Pi
+Perbaiki ini|Fix this
+Cari dan perbaiki masalah di kode ini langsung di filenya, lalu jelaskan singkat.|Find and fix the problems in this code directly in the file, then explain briefly.
+Kembalikan semua|Revert all
+Terima semua|Accept all
+Unduhan gagal.|The download failed.

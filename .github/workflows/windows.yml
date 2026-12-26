@@ -1,0 +1,85 @@
+# Membuat installer Windows dan menjalankan tes yang sama dengan Linux di Windows sungguhan.
+name: Windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  buat:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: 0
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: windows-${{ hashFiles('src-tauri/Cargo.lock') }}-${{ github.run_id }}
+          restore-keys: windows-
+      - run: npm ci
+      - run: npx tauri build
+      - uses: actions/upload-artifact@v5
+        with: { name: installer, path: src-tauri/target/release/bundle/nsis/*.exe }
+      - run: cargo test --release --lib
+        working-directory: src-tauri
+      - uses: actions/cache/save@v5
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: windows-${{ hashFiles('src-tauri/Cargo.lock') }}-${{ github.run_id }}
+      - name: Pasang seperti pengguna biasa
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $app = "$env:LOCALAPPDATA\Pi Desktop\pi-desktop.exe"
+          if (-not (Test-Path $app)) { Get-ChildItem "$env:LOCALAPPDATA\Pi Desktop"; throw 'tidak terpasang' }
+          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Pi*' | Select FullName
+          Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where DisplayName -like 'Pi*' | Select DisplayName, DisplayVersion, UninstallString | Format-List
+          "PI_DESKTOP_BIN=$app" >> $env:GITHUB_ENV
+      - name: Perbesar layar
+        shell: pwsh
+        run: 1..5 | % { Set-DisplayResolution -Width 1920 -Height 1080 -Force; Start-Sleep 3; Add-Type -AssemblyName System.Windows.Forms; "$([System.Windows.Forms.SystemInformation]::PrimaryMonitorSize)" }
+        continue-on-error: true
+      - name: Tes
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          mkdir -p foto; gagal=0
+          for t in browser e2e split editor files long english terminal; do
+            echo "=== $t"; timeout 200 node tests/$t.mjs foto/$t > foto/$t.txt 2>&1 || gagal=1
+            grep -E '✓|^Semua' foto/$t.txt || true; grep -vE '✓|^Semua|Warning' foto/$t.txt | grep . | (head -3; echo ...; tail -32) || true
+            taskkill //IM pi-desktop.exe //T //F > /dev/null 2>&1 || true
+          done
+          exit $gagal
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: foto, path: foto }
+      - name: Taruh di draf rilis
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          v=v$(node -p "require('./package.json').version"); tar czf foto-windows.tar.gz foto
+          gh release view $v > /dev/null 2>&1 || gh release create $v --draft --title "Pi Desktop $v" --notes ''
+          for f in src-tauri/target/release/bundle/nsis/*.exe foto-windows.tar.gz; do gh release upload $v "$f" --clobber; done
+      - name: Hapus pemasangan
+        if: always()
+        shell: pwsh
+        run: |
+          Start-Process "$env:LOCALAPPDATA\Pi Desktop\uninstall.exe" -ArgumentList '/S' -Wait; Start-Sleep 5
+          if (Test-Path "$env:LOCALAPPDATA\Pi Desktop\pi-desktop.exe") { throw 'masih ada' }

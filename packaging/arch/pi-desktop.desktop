@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pi Desktop
+Comment=Aplikasi desktop untuk pi coding agent
+Exec=pi-desktop
+Icon=pi-desktop
+StartupWMClass=pi-desktop
+Categories=Development;
+Terminal=false
