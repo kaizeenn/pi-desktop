@@ -35,7 +35,15 @@ export function startFakeModel() {
       }
       send({}, 'stop')
     }
-    if (last.role === 'tool') await say(`Selesai: ${textOf(last.content).slice(0, 80)}`, 5)
+    // Riset panjang: berpikir dan memakai tool berkali-kali sebelum menjawab.
+    if (ask.startsWith('riset')) {
+      const done = body.messages.slice(body.messages.findLastIndex((m) => m.role === 'user')).filter((m) => m.role === 'tool').length
+      const steps = [['read', { path: 'catatan.md' }], ['bash', { command: 'seq 1 400; sleep 1.2' }], ['bash', { command: 'echo rahasia-gagal; exit 3' }], ['bash', { command: 'sleep 2; echo beres' }], ['write', { path: 'hasil.md', content: 'satu\n' }], ['bash', { command: 'echo akhir' }]]
+      send({ role: 'assistant', reasoning_content: 'Pikiran panjang. ' })
+      if (!done) for (const part of ['Aku cek dulu ', 'datanya, ya.']) send({ content: part })
+      if (steps[done]) await call(...steps[done])
+      else await say('Ini **kesimpulannya**: kandidatnya jelas.', 5)
+    } else if (last.role === 'tool') await say(`Selesai: ${textOf(last.content).slice(0, 80)}`, 5)
     else if (ask.startsWith('ulangi ')) await say(ask.slice(7))
     else if (ask.startsWith('browser {')) await call('browser', JSON.parse(ask.slice(8)))
     else if (ask.includes('tulis')) await call('write', { path: 'halo.txt', content: 'halo\ndunia\n' })

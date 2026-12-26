@@ -13,6 +13,8 @@ export interface Prefs {
   dense: boolean
   motion: boolean
   art: boolean
+  /** Proses kerja Pi dilipat jadi satu baris. */
+  brief: boolean
   scene: string
   pet: string
   reopen: boolean
@@ -35,7 +37,7 @@ export interface Prefs {
 }
 export const SHORTCUTS = ['Ctrl N', 'Ctrl K', 'Ctrl ,']
 const defaults: Prefs = {
-  theme: 'dark', accent: 0, font: 16, width: 800, dense: false, motion: true, art: true, scene: 'pegunungan', pet: 'kucing', reopen: true,
+  theme: 'dark', accent: 0, font: 16, width: 800, dense: false, motion: true, art: true, brief: true, scene: 'pegunungan', pet: 'kucing', reopen: true,
   enter: 'send', lang: 'id', folder: '', name: '', faves: [], alerts: [true, true, true, false],
   keys: SHORTCUTS, narrow: false, terminalHeight: 280, browserWidth: 560, tree: false
 }

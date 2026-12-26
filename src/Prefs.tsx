@@ -21,7 +21,7 @@ const NPM = 'npm:'
 const GROUPS: Record<number, string> = { 0: tr('Preferensi'), 5: tr('Kemampuan Pi'), 9: tr('Aplikasi') }
 const PAGES: [icon: string, title: string, description: string, tags: string, body: () => ReactNode][] = [
   ['sliders', tr('Umum'), tr('Folder, tab, keyboard, dan bahasa.'), 'folder tab enter bahasa nama', General],
-  ['palette', tr('Tampilan'), tr('Sesuaikan tampilan ruang kerjamu.'), 'terang gelap ukuran huruf tema warna aksen lebar animasi kerapatan pemandangan pantai kota salju angkasa pet maskot kucing anjing', Appearance],
+  ['palette', tr('Tampilan'), tr('Sesuaikan tampilan ruang kerjamu.'), 'terang gelap ukuran huruf tema warna aksen lebar animasi kerapatan proses langkah ringkas terminal pemandangan pantai kota salju angkasa pet maskot kucing anjing', Appearance],
   ['layers', tr('Model dan provider'), tr('Pilih model untuk tab baru dan kelola akses provider.'), 'favorit akun login api key model bawaan kustom berpikir ollama', Models],
   ['shield', tr('Izin dan keamanan'), tr('Tentukan kapan Pi harus meminta persetujuan.'), 'mode otomatis perintah izinkan edit ditolak tepercaya git status', Security],
   ['bell', tr('Notifikasi'), tr('Pilih kapan Pi perlu memberi tahu kamu.'), 'notifikasi bunyi suara gagal selesai izin', Notifications],
@@ -322,6 +322,9 @@ function Appearance() {
         </Row>
         <Row title={t('Lebar chat')} sub={`${prefs.width} px`}>
           <Choice name="width" label={t('Lebar chat')} value={prefs.width} options={[[660, t('Ringkas')], [800, t('Standar')], [1024, t('Lebar')]]} onChange={(width) => setPrefs({ width })} />
+        </Row>
+        <Row title={t('Proses kerja Pi')} sub={t(prefs.brief ? 'Perintah, pencarian, dan pemikiran dilipat jadi satu baris.' : 'Setiap perintah dan hasilnya ditampilkan.')}>
+          <Choice name="brief" label={t('Proses kerja Pi')} value={prefs.brief ? 1 : 0} options={[[1, t('Sederhana')], [0, t('Lengkap')]]} onChange={(brief) => setPrefs({ brief: !!brief })} />
         </Row>
         <Row title={t('Kerapatan')}>
           <Choice name="dense" label={t('Kerapatan')} value={prefs.dense ? 1 : 0} options={[[0, t('Lega')], [1, t('Rapat')]]} onChange={(dense) => setPrefs({ dense: !!dense })} />

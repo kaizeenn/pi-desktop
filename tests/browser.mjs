@@ -12,7 +12,7 @@ writeFileSync(
   join(home, '.pi/agent/models.json'),
   JSON.stringify({ providers: { uji: { baseUrl: `http://127.0.0.1:${model.port}/v1`, api: 'openai-completions', apiKey: 'rahasia', models: [{ id: 'model-a', input: ['text', 'image'] }] } } })
 )
-writeFileSync(join(config, 'settings.json'), JSON.stringify({ projects: [{ name: 'proyek-satu', path: project }] }))
+writeFileSync(join(config, 'settings.json'), JSON.stringify({ projects: [{ name: 'proyek-satu', path: project }], prefs: { brief: false } }))
 
 const seen = []
 const html = (body) => `<!doctype html><meta charset="utf-8"><title>Toko Uji</title><body style="font:18px sans-serif;background:#fff">${body}`

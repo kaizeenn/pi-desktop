@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, Fragment, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Markdown, { defaultUrlTransform, type Components } from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
@@ -226,7 +226,7 @@ export const DECISIONS: Record<Exclude<Decision, 'empty'>, [style: string, name:
 }
 export const STATUS_ICON: Record<string, string> = { allowed: 'check', blocked: 'x', query: 'shield' }
 
-const ToolCard = memo((props: { tab: string; call: Json; state?: ToolState; decision?: Decision; approval?: Json; stopped?: boolean }) => {
+const ToolCard = memo((props: { tab: string; call: Json; state?: ToolState; decision?: Decision; approval?: Json; stopped?: boolean; folded?: boolean }) => {
   const { call, state, decision, approval } = props
   const args = call.arguments ?? {}
   const cwd = useContext(Folder)
@@ -236,7 +236,7 @@ const ToolCard = memo((props: { tab: string; call: Json; state?: ToolState; deci
   const output = refused ? '' : textOf(state?.result?.content)
   const main = isShell(call.name) || diff !== undefined || args.action === 'screenshot'
   const [open, setOpen] = useState<boolean | null>(null)
-  const shown = !!approval || (open ?? main)
+  const shown = !!approval || (open ?? (main && !props.folded))
   const done = !!state && !state.running
   let status: [style: string, name: string] | null = null
   if (approval) status = ['query', t('Perlu izin')]
@@ -336,28 +336,9 @@ function Thinking({ text, live }: { text: string; live: boolean }) {
   )
 }
 
-const Reply = memo(({ message, chat, tab, live }: { message: Json; chat: Chat; tab: string; live?: boolean }) => {
+/** Selain jawaban asisten: perintah pengguna, ringkasan percakapan, dan pesan extension. */
+const Other = memo(({ message, tab }: { message: Json; tab: string }) => {
   switch (message.role) {
-    case 'assistant': {
-      const content: Json[] = message.content.filter(Boolean)
-      return (
-        <>
-          {content.map((block, i) => {
-            if (block.type === 'text') return block.text.trim() ? <Prose key={i} text={block.text} /> : null
-            if (block.type === 'thinking') return <Thinking key={i} text={block.thinking} live={!!live && i === content.length - 1} />
-            if (block.type !== 'toolCall') return null
-            return (
-              <ToolCard
-                key={block.id ?? i} tab={tab} call={block} state={chat.tools[block.id]} decision={chat.decisions[block.id]}
-                approval={chat.approvals.find((a) => a.toolCallId === block.id)} stopped={!chat.running}
-              />
-            )
-          })}
-          {message.stopReason === 'error' && <p className="blocked">{message.errorMessage ?? t('Model gagal menjawab.')}</p>}
-          {message.stopReason === 'aborted' && <p>{t('Respons dihentikan.')}</p>}
-        </>
-      )
-    }
     case 'bashExecution':
       return (
         <ToolCard
@@ -377,6 +358,80 @@ const Reply = memo(({ message, chat, tab, live }: { message: Json; chat: Chat; t
       return message.display === false ? null : <Prose text={textOf(message.content)} />
   }
 })
+
+/** Satu bagian jawaban. `step` adalah proses kerja yang boleh dilipat di mode ringkas. */
+interface Piece {
+  key: string
+  node: ReactNode
+  step?: { call?: Json; state?: ToolState }
+}
+/** Yang perlu dilihat pengguna tidak pernah dilipat: permintaan izin, penolakan, dan perubahan file yang berhasil. */
+const isStep = (call: Json, chat: Chat, asked: boolean) => {
+  const decision = chat.decisions[call.id]
+  if (asked || decision === 'denied' || decision === 'rejected') return false
+  return !/^(edit|write)$/.test(call.name) || !!chat.tools[call.id]?.isError
+}
+function piecesOf(messages: Json[], chat: Chat, tab: string, brief: boolean): Piece[] {
+  return messages.flatMap((message, n): Piece[] => {
+    if (message.role === 'toolResult' || (message.role === 'custom' && message.display === false)) return []
+    if (message.role !== 'assistant') return [{ key: `${n}`, node: <Other message={message} tab={tab} /> }]
+    const content: Json[] = message.content.filter(Boolean)
+    const pieces = content.flatMap((block, i): Piece[] => {
+      const key = `${n}-${i}`
+      if (block.type === 'text') return block.text.trim() ? [{ key, node: <Prose text={block.text} /> }] : []
+      if (block.type === 'thinking') {
+        const live = message === chat.draft && i === content.length - 1
+        return block.thinking?.trim() || live ? [{ key, step: {}, node: <Thinking text={block.thinking} live={live} /> }] : []
+      }
+      if (block.type !== 'toolCall') return []
+      const approval = chat.approvals.find((a) => a.toolCallId === block.id)
+      const state = chat.tools[block.id]
+      const step = isStep(block, chat, !!approval) ? { call: block, state } : undefined
+      return [{ key, step, node: <ToolCard tab={tab} call={block} state={state} decision={chat.decisions[block.id]} approval={approval} stopped={!chat.running} folded={brief && !!step} /> }]
+    })
+    if (message.stopReason === 'error') pieces.push({ key: `${n}-e`, node: <p className="blocked">{message.errorMessage ?? t('Model gagal menjawab.')}</p> })
+    if (message.stopReason === 'aborted') pieces.push({ key: `${n}-a`, node: <p>{t('Respons dihentikan.')}</p> })
+    return pieces
+  })
+}
+/** Proses kerja yang berurutan jadi satu baris. Saat berjalan, barisnya menyebut yang sedang dikerjakan. */
+function Steps({ pieces, live }: { pieces: Piece[]; live: boolean }) {
+  const [open, setOpen] = useState(false)
+  const calls = pieces.flatMap(({ step }) => (step?.call ? [step as { call: Json; state?: ToolState }] : []))
+  // Pemikiran tanpa tindakan hanya tampil selama berlangsung; lengkapnya ada di mode lengkap.
+  if (!calls.length && !live) return null
+  const now = live ? calls.findLast(({ state }) => !state || state.running) : undefined
+  const failed = calls.filter(({ state }) => state?.isError).length
+  const time = Math.round(calls.reduce((sum, { state }) => sum + (state?.ms ?? 0), 0) / 1000)
+  let label = `${calls.length} ${t(calls.length === 1 ? 'langkah' : 'langkah kerja')}`
+  if (live) label = now ? t(TOOLS[now.call.name]?.[1] ?? (now.call.name || tr('Menyiapkan tindakan…'))) : t('Pi sedang berpikir…')
+  const args = now?.call.arguments ?? {}
+  return (
+    <div className="steps">
+      <button type="button" data-do="steps" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {live ? <span className="spinner" /> : <Icon name="layers" size={16} />}
+        <span className={live && !now ? 'loading' : ''}>{label}</span>
+        {now && <code className="cut">{targetOf(now.call.name, args) || (isShell(now.call.name) ? args.command : '')}</code>}
+        {!live && time > 0 && <small>{time < 60 ? `${time} ${t('dtk')}` : `${Math.floor(time / 60)} ${t('mnt')} ${time % 60} ${t('dtk')}`}</small>}
+        {!live && failed > 0 && <small>{failed} {t('gagal')}</small>}
+        <Icon name={open ? 'down' : 'right'} size={14} />
+      </button>
+      {open && <div>{pieces.map(({ key, node }) => <Fragment key={key}>{node}</Fragment>)}</div>}
+    </div>
+  )
+}
+/** `active`: Pi masih bekerja, jadi baris proses paling akhir ditampilkan sebagai yang sedang berjalan. */
+function Replies({ pieces, brief, active }: { pieces: Piece[]; brief: boolean; active: boolean }) {
+  if (!brief) return pieces.map(({ key, node }) => <Fragment key={key}>{node}</Fragment>)
+  const groups: Piece[][] = []
+  for (const piece of pieces) {
+    if (piece.step && groups.at(-1)?.[0].step) groups.at(-1)!.push(piece)
+    else groups.push([piece])
+  }
+  return groups.map((group, i) =>
+    group[0].step ? <Steps key={group[0].key} pieces={group} live={active && i === groups.length - 1} /> : <Fragment key={group[0].key}>{group[0].node}</Fragment>
+  )
+}
 
 interface Turn {
   user: Json | null
@@ -429,22 +484,26 @@ interface TurnProps {
   last: boolean
   pending: boolean
   orphans: Json[]
+  brief: boolean
 }
 /** Giliran yang sudah lewat hanya digambar lagi bila tool atau izin miliknya berubah. */
 const same = (a: TurnProps, b: TurnProps) => {
-  if (a.turn !== b.turn || a.last || b.last || a.models !== b.models || a.tab !== b.tab) return false
+  if (a.turn !== b.turn || a.last || b.last || a.models !== b.models || a.tab !== b.tab || a.brief !== b.brief) return false
   if (a.chat === b.chat) return true
   if (a.chat.running !== b.chat.running || a.chat.approvals !== b.chat.approvals) return false
   for (const m of a.turn.replies)
     if (m.role === 'assistant') for (const x of m.content) if (x?.type === 'toolCall' && (a.chat.tools[x.id] !== b.chat.tools[x.id] || a.chat.decisions[x.id] !== b.chat.decisions[x.id])) return false
   return true
 }
-const TurnView = memo(({ turn, chat, tab, models, last, pending, orphans, model: fallback }: TurnProps) => {
+const TurnView = memo(({ turn, chat, tab, models, last, pending, orphans, brief, model: fallback }: TurnProps) => {
   const active = last && (chat.running || pending)
   const answers = turn.replies.filter((m) => m.role === 'assistant')
   const id = (active && chat.draft?.model) || answers.at(-1)?.model || (last && fallback)
   const model = models.find((m) => m.id === id)
-  const waiting = active && !chat.draft?.content?.length && !chat.approvals.length && !Object.values(chat.tools).some((x) => x.running)
+  const pieces = piecesOf(active && chat.draft ? [...turn.replies, chat.draft] : turn.replies, chat, tab, brief)
+  // Baris proses paling akhir sudah menunjukkan bahwa Pi masih bekerja.
+  const shown = brief && !!pieces.at(-1)?.step
+  const waiting = active && !shown && !chat.draft?.content?.length && !chat.approvals.length && !Object.values(chat.tools).some((x) => x.running)
   const answer = active ? '' : answers.map((m) => textOf(m.content)).filter((text) => text.trim()).join('\n\n')
   return (
     <article>
@@ -453,10 +512,7 @@ const TurnView = memo(({ turn, chat, tab, models, last, pending, orphans, model:
         <img src="./pi.svg" alt="" />
         Pi<small>{model ? modelName(model) : id}</small>
       </div>
-      {turn.replies.map((message, n) => (
-        <Reply key={n} message={message} chat={chat} tab={tab} />
-      ))}
-      {active && chat.draft && <Reply message={chat.draft} chat={chat} tab={tab} live />}
+      <Replies pieces={pieces} brief={brief} active={active && !orphans.length} />
       {orphans.map((a) => (
         <ToolCard key={a.id} tab={tab} call={{ name: a.toolName, arguments: a.input }} approval={a} />
       ))}
@@ -479,7 +535,7 @@ const [RECENT, MORE] = [16, 8]
 const NONE: Json[] = []
 /** Mengetik di kotak pesan tidak menyentuh percakapannya. */
 export const Thread = memo(
-  ({ tab, models }: { tab: Tab; models: Json[] }) => {
+  ({ tab, models, brief }: { tab: Tab; models: Json[]; brief: boolean }) => {
     const { chat, pending } = tab
     const ref = useRef<HTMLDivElement>(null)
     const pinned = useRef(true)
@@ -523,6 +579,10 @@ export const Thread = memo(
     if (chat.approvals.length)
       for (const m of chat.draft ? [...chat.messages, chat.draft] : chat.messages)
         if (m.role === 'assistant') for (const block of m.content) if (block?.type === 'toolCall') calls.add(block.id)
+    // Yang terjadi di bawah selagi pengguna membaca bagian atas.
+    const seen = useRef(chat.messages.length)
+    if (!away) seen.current = chat.messages.length
+    const news = !away ? '' : chat.approvals.length ? t('Pi butuh izin') : chat.running ? t('Pi sedang bekerja…') : chat.messages.length > seen.current ? t('Jawaban baru') : ''
     const orphans = chat.approvals.filter((a) => !calls.has(a.toolCallId))
     return (
       <Folder.Provider value={tab.cwd}>
@@ -546,15 +606,23 @@ export const Thread = memo(
         >
           {turns.slice(start).map((turn, i) => {
             const last = start + i === turns.length - 1
-            return <TurnView key={start + i} turn={turn} chat={chat} tab={tab.id} model={tab.model?.id} models={models} last={last} pending={pending !== null} orphans={last ? orphans : NONE} />
+            return <TurnView key={start + i} turn={turn} chat={chat} tab={tab.id} model={tab.model?.id} models={models} last={last} pending={pending !== null} orphans={last ? orphans : NONE} brief={brief} />
           })}
           {chat.exit && <Stopped tab={tab} />}
         </div>
-        {away && <Tool action="bottom" icon="down" cls="toBottom" label={t('Ke pesan terbaru')} onClick={toBottom} />}
+        {away && (
+          <div className="jump">
+            <Button action="bottom" label={t('Ke pesan terbaru')} cls={`toBottom ${news ? 'told' : ''}`} onClick={toBottom}>
+              {chat.running && <span className="spinner" />}
+              {news && <span>{news}</span>}
+              <Icon name="down" size={18} />
+            </Button>
+          </div>
+        )}
       </Folder.Provider>
     )
   },
-  (a, b) => a.models === b.models && a.tab.id === b.tab.id && a.tab.chat === b.tab.chat && a.tab.pending === b.tab.pending && a.tab.cwd === b.tab.cwd && a.tab.model === b.tab.model
+  (a, b) => a.models === b.models && a.brief === b.brief && a.tab.id === b.tab.id && a.tab.chat === b.tab.chat && a.tab.pending === b.tab.pending && a.tab.cwd === b.tab.cwd && a.tab.model === b.tab.model
 )
 
 export const Stopped = ({ tab }: { tab: Tab }) => (

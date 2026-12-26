@@ -727,7 +727,7 @@ function Pane({ tab, split }: { tab: Tab; split: boolean }) {
           <Welcome typing={!!tab.draft} />
           {talking && (
             <Guard key={tab.id}>
-              <Thread tab={tab} models={models} />
+              <Thread tab={tab} models={models} brief={prefs.brief} />
             </Guard>
           )}
           <Composer tab={tab} />

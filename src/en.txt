@@ -618,3 +618,14 @@ Cari dan perbaiki masalah di kode ini langsung di filenya, lalu jelaskan singkat
 Kembalikan semua|Revert all
 Terima semua|Accept all
 Unduhan gagal.|The download failed.
+Proses kerja Pi|How Pi works
+Perintah, pencarian, dan pemikiran dilipat jadi satu baris.|Commands, searches, and thinking fold into one line.
+Setiap perintah dan hasilnya ditampilkan.|Every command and its output is shown.
+Lengkap|Full
+langkah|step
+langkah kerja|steps
+mnt|min
+gagal|failed
+Sederhana|Simple
+Pi sedang bekerja…|Pi is working…
+Jawaban baru|New reply

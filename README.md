@@ -21,7 +21,7 @@ jadi kamu bisa berpindah di antara keduanya kapan saja.
 ## Tampilan
 
 ### Percakapan
-Setiap perubahan kode terlihat baris demi baris, langsung di percakapan.
+Setiap perubahan kode terlihat baris demi baris, langsung di percakapan. Perintah, pencarian, dan pemikiran Pi dilipat jadi satu baris, dan bisa dibuka kapan saja.
 
 <img src="docs/gambar/percakapan.webp" alt="Pi mengubah kode, dengan baris yang dihapus dan ditambah">
 

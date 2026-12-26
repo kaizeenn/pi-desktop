@@ -250,6 +250,7 @@ Bagian ini mencatat perbedaan yang disengaja dari prototipe. Bila bertentangan d
 - **Berkas.** `src/ui.css` dipertahankan apa adanya, sedangkan tambahan gaya ada di `src/extra.css`. `PiDesktop.jsx` dan `controller.js` digantikan `App.tsx`, `Thread.tsx`, `Panel.tsx`, `Prefs.tsx`, `Connect.tsx`, `Menus.tsx`, dan `Overlays.tsx`. Keadaan aplikasi ada di `src/store.ts`. ID, kelas, dan nama `data-do` tetap dipakai.
 - **Tidak ada lagi simulasi.** Semua data berasal dari pi, Git, dan berkas di komputer. Penanda "simulasi" dihapus.
 - **Tombol kirim** berubah menjadi Hentikan selama Pi bekerja. Enter tetap mengirim arahan tambahan, yang tampil sebagai antrean di atas kolom pesan.
+- **Proses kerja Pi** (`Steps` di Thread.tsx) dilipat jadi satu baris di mode sederhana, yang bawaan. Izin, penolakan, dan perubahan file tidak pernah dilipat. Mode lengkap ada di Tampilan.
 - **Kartu tool** memakai `.codeCard`. Edit, tulis, dan terminal terbuka; tool baca terlipat. Tombol izin berada tepat di bawah kartu yang memintanya.
 - **Tema terang memakai pemandangan siang** (`siang.webp`, `awan.webp`, `matahari.png`, `burung.png`), diwarnai ulang dari `senja.png` supaya bentuknya sama. Lapisannya: langit, matahari, awan, burung, daratan, lalu kelopak. Sapaannya ikut menjadi "Selamat siang". Mematikan Animasi menghentikan semuanya.
 - **Lonceng di kanan atas** mengumpulkan pesan extension. Yang tetap muncul sebagai pemberitahuan: error, peringatan selagi bekerja, dan jawaban perintah extension yang diketik pengguna.
