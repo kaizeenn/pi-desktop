@@ -34,7 +34,8 @@ await run(async () => {
   // Menggulir ke atas: ada tombol kembali ke bawah, dengan tanda saat Pi masih bekerja dan saat selesai.
   const up = () => js(`const e = document.querySelector('#thread'); e.dispatchEvent(new WheelEvent('wheel', { deltaY: -900, bubbles: true })); e.scrollTop -= 900`)
   const under = () => js(`const e = document.querySelector('#thread'); return e.scrollHeight - e.scrollTop - e.clientHeight`)
-  for (const n of [1, 2]) { await send(`ulangi ${'baris panjang\n\n'.repeat(14)}`); await idle() }
+  for (const n of [1, 2]) { await send(`ulangi ${'baris panjang '.repeat(14).trim()}`); await idle() }
+  assert.equal(await js(`return document.querySelectorAll('#thread article').length`), 3, 'tiga giliran')
   assert.equal(await js(`return !!document.querySelector('.toBottom')`), false, 'di bawah tidak perlu tombol')
   await up(); await until('panah saja', `return document.querySelector('.toBottom')?.innerText.trim() === ''`); await shot('panah')
   await send('riset lagi'); await until('mulai', `return document.querySelector('.steps .spinner')`); await up()
