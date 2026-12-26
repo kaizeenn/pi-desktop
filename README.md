@@ -6,7 +6,7 @@
 
 **Coding agent [pi](https://github.com/earendil-works/pi) dalam aplikasi desktop, untuk Linux dan Windows.**
 
-[Unduh](https://github.com/kaizeenn/pi-desktop-clean/releases/latest) · [Cara pasang](#pasang) · [Pintasan](#pemakaian) · [Izin](#izin)
+[Unduh](https://github.com/kaizeenn/pi-desktop/releases/latest) · [Cara pasang](#pasang) · [Pintasan](#pemakaian) · [Izin](#izin)
 
 </div>
 
@@ -62,7 +62,7 @@ Tarik sebuah tab ke kiri atau kanan untuk membagi layar.
 
 ## Pasang
 
-Paket lengkap tersedia di [halaman Releases](https://github.com/kaizeenn/pi-desktop-clean/releases/latest), termasuk AppImage utuh yang tidak perlu digabung. Salinan paket dan AppImage dua bagian tersedia di [cabang `unduhan`](https://github.com/kaizeenn/pi-desktop-clean/tree/unduhan).
+Paket lengkap tersedia di [halaman Releases](https://github.com/kaizeenn/pi-desktop/releases/latest), termasuk AppImage utuh yang tidak perlu digabung. Salinan paket dan AppImage dua bagian tersedia di [cabang `unduhan`](https://github.com/kaizeenn/pi-desktop/tree/unduhan).
 
 | Sistem | Berkas | Cara |
 |---|---|---|
