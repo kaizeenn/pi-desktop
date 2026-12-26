@@ -63,9 +63,12 @@
 .light .blocked { color: #b3303f; }
 /* Kembali ke bawah: di tengah, tepat di atas kotak pesan setinggi apa pun kotaknya */
 .jump { position: relative; z-index: 2; flex: none; height: 0; }
-.toBottom { position: absolute; bottom: 12px; left: 50%; translate: -50%; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid var(--line2); border-radius: 20px; background: var(--surface); color: var(--text); font-size: 14px; white-space: nowrap; box-shadow: 0 4px 18px var(--shade); }
-.toBottom.told { padding: 0 13px 0 15px; border-color: var(--accent); }
+.toBottom { position: absolute; bottom: 14px; left: 50%; translate: -50%; display: flex; align-items: center; justify-content: center; gap: 10px; height: 38px; padding: 4px; border: 1px solid var(--line2); border-radius: 19px; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 500; white-space: nowrap; box-shadow: 0 8px 24px var(--shade), 0 1px 3px var(--shade); animation: rise 0.22s ease-out; }
+.toBottom > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--tint); color: var(--accent); transition: background 0.15s, color 0.15s; }
+.toBottom.told { padding-left: 15px; border-color: color-mix(in srgb, var(--accent) 45%, var(--line2)); }
 .toBottom:hover { background: var(--surface); border-color: var(--accent); }
+.toBottom:hover > i, .toBottom.told > i { background: var(--accent); color: var(--on); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
 .queued { margin: 0 6px 8px; display: flex; gap: 7px; align-items: center; }
 .queued .ic { flex: none; }
 .widget { margin: 0 6px 8px; font-size: 13px; color: var(--sub); overflow: auto; }
@@ -97,7 +100,7 @@
 .light .formError { color: #b3303f; }
 .pre { white-space: pre-wrap; }
 .mono { font-family: 'SFMono-Regular', Consolas, monospace; letter-spacing: 0; }
-.stack .row > input { flex: 1; min-width: 0; }
+.toolset .row > input { flex: 1; min-width: 0; }
 .projectActions { margin-bottom: 14px; }
 .authInfo { margin-bottom: 14px; }
 .authInfo .code { display: block; user-select: all; font-size: 20px; letter-spacing: 0.08em; margin: 10px 0; color: var(--accent); }
@@ -513,15 +516,45 @@
 .pick .spark { display: none; }
 @container (max-width: 480px) { .picks { grid-template-columns: repeat(2, 1fr); } }
 
-/* Mode ringkas: proses kerja Pi satu baris, isinya terbuka saat diklik */
-.steps { margin: 10px 0; color: var(--sub); font-size: 14px; }
-.steps > button { max-width: 100%; justify-content: flex-start; gap: 8px; padding: 4px 6px 4px 0; }
-.steps > button:hover { background: none; color: var(--text); }
-.steps > button > span, .steps > button > small, .steps > button > svg { flex: none; }
-.steps > button > code { min-width: 0; font-size: 13px; opacity: 0.8; }
-.steps > button > small::before { content: '· '; }
-.steps > div { border-left: 2px solid var(--line2); padding-left: 14px; margin: 6px 0 14px 7px; }
-.steps > div .codeCard { margin: 6px 0; }
-.steps .thinking { margin: 4px 0; }
-.steps .loading { animation: soft 2s ease-in-out infinite alternate; }
-@keyframes soft { from { opacity: 0.55; } to { opacity: 1; } }
+/* Mode sederhana: proses kerja Pi satu baris, isinya jadi garis waktu saat dibuka */
+.steps { margin: 14px 0; font-size: 13.5px; color: var(--sub); }
+.steps > button { max-width: 100%; height: 38px; justify-content: flex-start; gap: 10px; padding: 0 12px 0 7px; border: 1px solid var(--line); border-radius: 19px; background: var(--rail); color: var(--sub); transition: border-color 0.15s, background 0.15s; }
+.steps > button:hover, .steps.open > button { background: var(--surface); border-color: var(--line2); }
+.steps > button > * { flex: none; }
+.steps .what { color: var(--text); font-weight: 500; }
+.steps > button > code { flex: 0 1 auto; min-width: 0; font-size: 12.5px; letter-spacing: 0; color: var(--sub); }
+.steps > button > small { font-size: 12.5px; }
+.steps > button > small::before { content: '·'; margin-right: 10px; color: var(--dim); }
+.steps .count { min-width: 20px; padding: 1px 6px; border-radius: 10px; background: var(--tint); color: var(--accent); font-size: 11.5px; text-align: center; }
+.steps > button > .count::before { content: none; }
+.steps .turn { color: var(--dim); transition: transform 0.2s; }
+.steps.open .turn { transform: rotate(180deg); }
+.toolset { display: flex; }
+.toolset i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); box-shadow: 0 0 0 2px var(--rail); }
+.toolset i + i { margin-left: -3px; }
+/* Selagi bekerja */
+.steps.live > button { padding-left: 13px; border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 11%, var(--rail)), var(--rail) 70%); }
+/* Garis waktu */
+.timeline { position: relative; margin: 8px 0 18px 19px; padding-left: 22px; animation: unfold 0.18s ease-out; }
+.timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 16px; width: 1px; background: var(--line2); }
+@keyframes unfold { from { opacity: 0; transform: translateY(-5px); } }
+.timeline > div { position: relative; }
+.timeline > div::before { content: ''; position: absolute; left: -25px; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 70%, var(--bg)); box-shadow: 0 0 0 3px var(--bg); }
+.timeline > div:has(> .thinking)::before { background: var(--dim); }
+.timeline > div:has(.status.blocked)::before { background: #ff9ca4; }
+.light .timeline > div:has(.status.blocked)::before { background: #b3303f; }
+.timeline .codeCard { margin: 0 0 2px; border-color: transparent; background: none; border-radius: 10px; }
+.timeline .codeCard > .row { min-height: 35px; padding: 2px 8px; background: none; border: 0; border-radius: 10px; }
+.timeline .codeCard:hover > .row { background: var(--hover); }
+.timeline .codeCard:not(.folded) { margin: 2px 0 10px; border-color: var(--line); background: var(--rail); }
+.timeline .codeCard:not(.folded) > .row { border-bottom: 1px solid var(--line); border-radius: 0; }
+.timeline .codeCard pre { padding: 12px 0; font-size: 12.5px; line-height: 1.65; max-height: 260px; }
+.timeline .codeCard.terminalResult pre, .timeline .codeCard pre.plainText { padding-inline: 14px; }
+.timeline .toolHead > span:not(.spinner) { color: var(--text); }
+.timeline .toolHead svg { color: var(--sub); }
+/* Berhasil itu biasa: cukup tanda centang */
+.timeline .status.allowed { font-size: 0; gap: 0; opacity: 0.7; }
+.timeline .thinking { margin: 0; font-size: 13px; }
+.timeline .thinking > button { height: 35px; padding: 0 8px; }
+.timeline .thinking > button:hover { color: var(--text); }
+.timeline .thinking > div { margin: 0 0 10px 8px; padding-left: 14px; border-left-width: 1px; }

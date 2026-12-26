@@ -394,6 +394,11 @@ function piecesOf(messages: Json[], chat: Chat, tab: string, brief: boolean): Pi
     return pieces
   })
 }
+/** Yang sedang dilakukan, sebagai kalimat. Tool lain memakai namanya sendiri. */
+const DOING: Record<string, string> = {
+  bash: tr('Menjalankan perintah'), powershell: tr('Menjalankan perintah'), read: tr('Membaca file'), edit: tr('Mengubah file'), write: tr('Menulis file'),
+  grep: tr('Mencari di file'), find: tr('Mencari file'), ls: tr('Melihat folder'), browser: tr('Memakai browser')
+}
 /** Proses kerja yang berurutan jadi satu baris. Saat berjalan, barisnya menyebut yang sedang dikerjakan. */
 function Steps({ pieces, live }: { pieces: Piece[]; live: boolean }) {
   const [open, setOpen] = useState(false)
@@ -403,20 +408,27 @@ function Steps({ pieces, live }: { pieces: Piece[]; live: boolean }) {
   const now = live ? calls.findLast(({ state }) => !state || state.running) : undefined
   const failed = calls.filter(({ state }) => state?.isError).length
   const time = Math.round(calls.reduce((sum, { state }) => sum + (state?.ms ?? 0), 0) / 1000)
-  let label = `${calls.length} ${t(calls.length === 1 ? 'langkah' : 'langkah kerja')}`
-  if (live) label = now ? t(TOOLS[now.call.name]?.[1] ?? (now.call.name || tr('Menyiapkan tindakan…'))) : t('Pi sedang berpikir…')
+  const icons = [...new Set(calls.map(({ call }) => TOOLS[call.name]?.[0] ?? 'blocks'))].slice(0, 4)
   const args = now?.call.arguments ?? {}
+  const detail = now && (targetOf(now.call.name, args) || (isShell(now.call.name) ? args.command : ''))
   return (
-    <div className="steps">
-      <button type="button" data-do="steps" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {live ? <span className="spinner" /> : <Icon name="layers" size={16} />}
-        <span className={live && !now ? 'loading' : ''}>{label}</span>
-        {now && <code className="cut">{targetOf(now.call.name, args) || (isShell(now.call.name) ? args.command : '')}</code>}
+    <div className={`steps ${live ? 'live' : ''} ${open ? 'open' : ''}`}>
+      <button type="button" data-do="steps" aria-expanded={open} title={t(open ? 'Sembunyikan langkah' : 'Lihat langkah')} onClick={() => setOpen(!open)}>
+        {live ? (
+          <span className="spinner" />
+        ) : (
+          <span className="toolset">{icons.map((icon) => <i key={icon}><Icon name={icon} size={13} /></i>)}</span>
+        )}
+        <span className="what">
+          {live ? (now ? t(DOING[now.call.name] ?? (now.call.name || tr('Menyiapkan tindakan…'))) : t('Pi sedang berpikir…')) : `${calls.length} ${t(calls.length === 1 ? 'langkah' : 'langkah kerja')}`}
+        </span>
+        {detail && <code className="cut">{detail}</code>}
+        {live && calls.length > 1 && <small className="count">{calls.length}</small>}
         {!live && time > 0 && <small>{time < 60 ? `${time} ${t('dtk')}` : `${Math.floor(time / 60)} ${t('mnt')} ${time % 60} ${t('dtk')}`}</small>}
         {!live && failed > 0 && <small>{failed} {t('gagal')}</small>}
-        <Icon name={open ? 'down' : 'right'} size={14} />
+        <Icon name="down" size={14} cls="turn" />
       </button>
-      {open && <div>{pieces.map(({ key, node }) => <Fragment key={key}>{node}</Fragment>)}</div>}
+      {open && <div className="timeline">{pieces.map(({ key, node }) => <div key={key}>{node}</div>)}</div>}
     </div>
   )
 }
@@ -615,7 +627,7 @@ export const Thread = memo(
             <Button action="bottom" label={t('Ke pesan terbaru')} cls={`toBottom ${news ? 'told' : ''}`} onClick={toBottom}>
               {chat.running && <span className="spinner" />}
               {news && <span>{news}</span>}
-              <Icon name="down" size={18} />
+              <i><Icon name="down" size={17} /></i>
             </Button>
           </div>
         )}
