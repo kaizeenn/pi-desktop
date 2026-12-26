@@ -558,9 +558,12 @@ export const Thread = memo(
     const [away, setAway] = useState(false)
     const [first, setFirst] = useState<number | null>(null)
     const toEnd = () => {
+      const el = ref.current!
       if (!pinned.current) return
-      ref.current!.scrollTop = ref.current!.scrollHeight
-      last.current = ref.current!.scrollTop
+      // Pengguna baru saja menggulir ke atas dan peristiwanya belum sampai: jangan ditarik kembali.
+      if (rising.current && el.scrollTop < last.current && el.scrollHeight - el.scrollTop - el.clientHeight >= 2) return
+      el.scrollTop = el.scrollHeight
+      last.current = el.scrollTop
     }
     useLayoutEffect(() => {
       if (anchor.current !== null) ref.current!.scrollTop = ref.current!.scrollHeight - anchor.current

@@ -44,6 +44,7 @@ export function startFakeModel() {
       if (steps[done]) await call(...steps[done])
       else await say('Ini **kesimpulannya**: kandidatnya jelas.', 5)
     } else if (last.role === 'tool') await say(`Selesai: ${textOf(last.content).slice(0, 80)}`, 5)
+    else if (ask === 'cerita panjang') await say('kata '.repeat(1200), 10)
     else if (ask.startsWith('ulangi ')) await say(ask.slice(7))
     else if (ask.startsWith('browser {')) await call('browser', JSON.parse(ask.slice(8)))
     else if (ask.includes('tulis')) await call('write', { path: 'halo.txt', content: 'halo\ndunia\n' })
