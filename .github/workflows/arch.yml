@@ -34,7 +34,7 @@ jobs:
         run: |
           export PI_DESKTOP_BIN=/usr/bin/pi-desktop USER=root; gagal=0; mkdir -p foto
           chown -R root .
-          for t in e2e split editor files long browser english terminal wheel crash; do
+          for t in e2e split editor files long browser english terminal wheel crash scenery; do
             echo "=== $t"; timeout 240 xvfb-run -a -s '-screen 0 1360x860x24' dbus-run-session node tests/$t.mjs foto/$t > foto/$t.txt 2>&1 || gagal=1
             grep -E '✓|^Semua' foto/$t.txt || true; grep -E 'Error|Tidak terjadi|mjs:' foto/$t.txt | head -12 || true
           done
@@ -43,13 +43,11 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: foto-arch, path: foto }
-      - name: Taruh di draf rilis
-        if: always()
+      - name: Taruh di cabang unduhan
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
-          v=v$(node -p "require('./package.json').version"); tar czf foto-arch.tar.gz foto
-          gh release view $v > /dev/null 2>&1 || gh release create $v --draft --title "Pi Desktop $v" --notes ''
-          for f in packaging/arch/*.pkg.tar.zst foto-arch.tar.gz; do gh release upload $v "$f" --clobber; done
+          git config --global --add safe.directory '*'
+          git clone --depth 1 -b unduhan "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ../unduhan
+          for f in packaging/arch/*.pkg.tar.zst; do v=$(node -p "require('./package.json').version"); cp "$f" "../unduhan/$(node scripts/nama-paket.mjs "$f")"; done
+          cd ../unduhan && git config user.name "$(git log -1 --format=%an)" && git config user.email "$(git log -1 --format=%ae)"
+          git add -A && git commit -m "Paket Arch $v" && git pull --rebase && git push

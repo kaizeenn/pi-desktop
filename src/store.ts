@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useSyncExternalStore } from 'react'
 import { api, errorText, folderName, slashed, type Attachment, type Defaults, type Info, type Json, type Mode, type Project, type Prompt, type Rules, type Session, type BrowserPage, type FileInfo } from './api'
 import { setLanguage, t, tr } from './i18n'
+import { sceneOf, thumbnail } from './scenes'
 import { attach, emptyChat, fromHistory, reducer, textOf, detach, type Action, type Chat, type Decision } from './state'
 
 export interface Prefs {
@@ -12,6 +13,8 @@ export interface Prefs {
   dense: boolean
   motion: boolean
   art: boolean
+  scene: string
+  pet: string
   reopen: boolean
   enter: 'send' | 'newline'
   lang: 'id' | 'en'
@@ -32,7 +35,7 @@ export interface Prefs {
 }
 export const SHORTCUTS = ['Ctrl N', 'Ctrl K', 'Ctrl ,']
 const defaults: Prefs = {
-  theme: 'dark', accent: 0, font: 16, width: 800, dense: false, motion: true, art: true, reopen: true,
+  theme: 'dark', accent: 0, font: 16, width: 800, dense: false, motion: true, art: true, scene: 'pegunungan', pet: 'kucing', reopen: true,
   enter: 'send', lang: 'id', folder: '', name: '', faves: [], alerts: [true, true, true, false],
   keys: SHORTCUTS, narrow: false, terminalHeight: 280, browserWidth: 560, tree: false
 }
@@ -201,6 +204,8 @@ function applyPrefs() {
   classList.toggle('light', isLight())
   classList.toggle('still', !prefs.motion)
   classList.toggle('plain', !prefs.art)
+  classList.toggle('scenic', sceneOf(prefs.scene) !== 'pegunungan')
+  style.setProperty('--view', thumbnail(prefs.scene, isLight()))
   classList.toggle('dense', prefs.dense)
   classList.toggle('narrow', prefs.narrow)
   style.setProperty('--accent', (isLight() ? LIGHT_COLORS : COLORS)[prefs.accent] ?? COLORS[0])

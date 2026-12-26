@@ -466,3 +466,45 @@
 
 /* Tanpa GPU, mengaburkan seluruh jendela dihitung CPU. */
 .cpu dialog::backdrop { backdrop-filter: none; background: #030309a6; }
+
+/* Pemandangan lain: gambar dan benda bergeraknya satu lapisan (.world), jadi letaknya selalu cocok */
+#scene.other #sky { filter: none; background: none; }
+.world { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+.world > * { position: absolute; }
+.world .birds { top: 20%; }
+.glint { height: 2px; background: #fff3cf; animation: shine 4.8s infinite; }
+.day .glint { background: #fff; }
+.boat { left: 30%; top: 44.5%; width: 4.8%; height: 17.2%; background-size: 100% 100%; animation: sail 150s ease-in-out infinite alternate; }
+.balloon { left: 27%; top: 15%; width: 4.4%; height: 19.4%; background-size: 100% 100%; animation: float 90s ease-in-out infinite alternate; }
+.astronaut { left: 38%; top: 13%; width: 4.4%; height: 16.5%; background-size: 100% 100%; animation: drift-off 38s ease-in-out infinite alternate; }
+.neon { width: 9%; height: 32%; translate: -50% -50%; opacity: 0.2; animation: neon 5.2s linear infinite; }
+.plane { left: 0; top: 12%; width: 100%; animation: plane 48s linear infinite; }
+.plane i { display: block; width: 3px; height: 3px; background: #ff8d8d; box-shadow: -7px 1px #fff9, 0 0 7px #ff8d8d; animation: neon 1.6s linear infinite; }
+.flake { top: -2%; background: #fff; animation: snow 13s linear infinite; }
+.day .flake { box-shadow: 0 0 2px #7ea6c9; }
+@keyframes sail { from { transform: translateX(-150%) rotate(-1deg); } 50% { transform: translateX(120%) rotate(1.5deg); } to { transform: translateX(400%) rotate(-1deg); } }
+@keyframes float { from { transform: translate(0, 0); } 50% { transform: translate(420%, 22%); } to { transform: translate(840%, -12%); } }
+@keyframes drift-off { from { transform: rotate(-14deg); } 50% { transform: translate(130%, 34%) rotate(10deg); } to { transform: translate(270%, -6%) rotate(24deg); } }
+@keyframes neon { 0%, 100% { opacity: 0.3; } 45% { opacity: 0.05; } 60% { opacity: 0.4; } }
+@keyframes plane { from { transform: translate(-3%, 60px); } 70%, to { transform: translate(103%, -20px); } }
+@keyframes snow { to { transform: translate(-70px, 46vh); } }
+@container (max-width: 630px) { .world { width: 145%; height: 85%; left: -30.6%; } }
+.scenic .settingBanner { background: linear-gradient(90deg, #08091fda, transparent 80%), var(--view) center 60% / cover; }
+.scenic.light .settingBanner { background: linear-gradient(90deg, #0d3550c4, transparent 78%), var(--view) center 60% / cover; }
+/* Tanpa pet, sapaan tetap di tempat yang sama */
+#welcome.petless { padding-top: calc(clamp(82px, 10.8vh, 114px) * 0.66); }
+
+/* Pilihan pemandangan dan pet */
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+.picks.pets { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.pick { display: block; min-width: 0; padding: 5px 5px 0; border: 1px solid var(--line2); border-radius: 12px; background: var(--rail); }
+.pick:hover { border-color: var(--sub); }
+.pick.chosen { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.pick .view { display: grid; place-items: center; height: 82px; border-radius: 8px; background: var(--tint) center / cover; color: var(--sub); }
+.pick > .cut { display: block; padding: 0 4px; font-size: 13px; line-height: 32px; text-align: center; }
+.pick.chosen > .cut { color: var(--accent); }
+.pick .petArt { width: 78px; }
+/* Banyak pet sekaligus: hanya yang ditunjuk yang bergerak */
+.pick:not(:hover, :focus-visible) .pet * { animation: none; }
+.pick .spark { display: none; }
+@container (max-width: 480px) { .picks { grid-template-columns: repeat(2, 1fr); } }

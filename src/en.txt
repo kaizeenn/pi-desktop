@@ -101,10 +101,8 @@ Terang|Light
 Gelap|Dark
 Ikut sistem|System
 Warna aksen|Accent color
-Ilustrasi pemandangan|Landscape
-Malam di tema gelap, siang di tema terang.|Night in the dark theme, day in the light theme.
 Animasi|Animations
-Bintang, awan, burung, dan gerakan maskot.|Stars, clouds, birds and mascot motion.
+Gerakan pemandangan dan pet.|Moving scenery and pet.
 Ukuran huruf|Font size
 Lebar chat|Chat width
 Ringkas|Narrow
@@ -213,7 +211,32 @@ Butuh jawabanmu|Needs your answer
 Sedang bekerja|Working
 Selesai|Done
 Terminal|Terminal
-Miaw! Ketik / untuk melihat prompt favoritmu.|Meow! Type / to see your saved prompts.
+Ketik / untuk melihat prompt favoritmu.|Type / to see your saved prompts.
+Miaw!|Meow!
+Guk guk!|Woof woof!
+Hop hop!|Hop hop!
+Yip yip!|Yip yip!
+Nyam nyam!|Nom nom!
+Kwek!|Honk!
+Kung kung!|Ribbit!
+Bip bop!|Beep boop!
+Kucing|Cat
+Anjing|Dog
+Kelinci|Rabbit
+Rubah|Fox
+Panda|Panda
+Pinguin|Penguin
+Katak|Frog
+Robot|Robot
+Pet|Pet
+Tanpa pet|No pet
+Pemandangan|Scenery
+Tanpa gambar|No picture
+Pegunungan|Mountains
+Pantai|Beach
+Kota|City
+Salju|Snow
+Angkasa|Space
 Ringkas percakapan agar hemat konteks|Summarize the chat to save context
 Mulai percakapan baru|Start a new chat
 Cari model|Search models

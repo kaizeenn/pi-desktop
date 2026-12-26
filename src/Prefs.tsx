@@ -10,16 +10,18 @@ import { t, tr } from './i18n'
 import { backdrop, dismiss } from './Overlays'
 import {
   addProject, ALERTS, alertUser, closeModal, COLORS, fail, modelKey, modelName, openModal, openPage, projectName, refreshDefaults,
-  refreshPrompts, refreshSessions, reloadPi, removeSessions, set, setMode, setPrefs, setRules, shortPath, SHORTCUTS, toast, useApp, type Prefs as Preferences
+  refreshPrompts, refreshSessions, reloadPi, removeSessions, set, setMode, isLight, setPrefs, setRules, shortPath, SHORTCUTS, toast, useApp, type Prefs as Preferences
 } from './store'
 import { DECISIONS, STATUS_ICON } from './Thread'
+import { PETS, petOf } from './pets'
+import { SCENES, sceneOf, thumbnail } from './scenes'
 import { Button, Cap, Down, Field, Find, Form, Icon, Mascot, ModelIcon, Option, Soft, Spacer, Tool } from './ui'
 
 const NPM = 'npm:'
 const GROUPS: Record<number, string> = { 0: tr('Preferensi'), 5: tr('Kemampuan Pi'), 9: tr('Aplikasi') }
 const PAGES: [icon: string, title: string, description: string, tags: string, body: () => ReactNode][] = [
   ['sliders', tr('Umum'), tr('Folder, tab, keyboard, dan bahasa.'), 'folder tab enter bahasa nama', General],
-  ['palette', tr('Tampilan'), tr('Sesuaikan tampilan ruang kerjamu.'), 'terang gelap ukuran huruf tema warna aksen lebar animasi kerapatan', Appearance],
+  ['palette', tr('Tampilan'), tr('Sesuaikan tampilan ruang kerjamu.'), 'terang gelap ukuran huruf tema warna aksen lebar animasi kerapatan pemandangan pantai kota salju angkasa pet maskot kucing anjing', Appearance],
   ['layers', tr('Model dan provider'), tr('Pilih model untuk tab baru dan kelola akses provider.'), 'favorit akun login api key model bawaan kustom berpikir ollama', Models],
   ['shield', tr('Izin dan keamanan'), tr('Tentukan kapan Pi harus meminta persetujuan.'), 'mode otomatis perintah izinkan edit ditolak tepercaya git status', Security],
   ['bell', tr('Notifikasi'), tr('Pilih kapan Pi perlu memberi tahu kamu.'), 'notifikasi bunyi suara gagal selesai izin', Notifications],
@@ -243,6 +245,16 @@ function General() {
 // ---------- Tampilan ----------
 const THEMES: [Preferences['theme'], string, string][] = [['light', tr('Terang'), 'sun'], ['dark', tr('Gelap'), 'moon'], ['system', tr('Ikut sistem'), 'monitor']]
 const ACCENTS = [tr('Lavender'), tr('Langit'), tr('Mint'), tr('Mawar'), tr('Jingga')]
+/** Kartu pilihan bergambar. */
+function Pick(props: { action: string; name: string; on: boolean; view?: string; children?: React.ReactNode; onClick: () => void }) {
+  const { action, name, on, view, children, onClick } = props
+  return (
+    <Button action={action} cls={`pick ${on ? 'chosen' : ''}`} aria-pressed={on} onClick={onClick}>
+      <span className="view" style={{ backgroundImage: view }}>{children}</span>
+      <span className="cut">{name}</span>
+    </Button>
+  )
+}
 function Appearance() {
   const { prefs, info } = useApp()
   const resize = (step: number) => setPrefs({ font: Math.min(22, Math.max(12, prefs.font + step)) })
@@ -266,6 +278,26 @@ function Appearance() {
           </Button>
         ))}
       </div>
+      <h3 className="sectionTitle">{t('Pemandangan')}</h3>
+      <div className="picks" role="group" aria-label={t('Pemandangan')}>
+        <Pick action="scene:tanpa" name={t('Tanpa gambar')} on={!prefs.art} onClick={() => setPrefs({ art: false })}>
+          <Icon name="slash" size={20} />
+        </Pick>
+        {SCENES.map(([id, name]) => (
+          <Pick key={id} action={`scene:${id}`} name={t(name)} on={prefs.art && sceneOf(prefs.scene) === id} view={thumbnail(id, isLight())} onClick={() => setPrefs({ art: true, scene: id })} />
+        ))}
+      </div>
+      <h3 className="sectionTitle">{t('Pet')}</h3>
+      <div className="picks pets" role="group" aria-label={t('Pet')}>
+        <Pick action="pet:tanpa" name={t('Tanpa pet')} on={prefs.pet === 'tanpa'} onClick={() => setPrefs({ pet: 'tanpa' })}>
+          <Icon name="slash" size={20} />
+        </Pick>
+        {PETS.map(({ id, name }) => (
+          <Pick key={id} action={`pet:${id}`} name={t(name)} on={petOf(prefs.pet)?.id === id} onClick={() => setPrefs({ pet: id })}>
+            <Mascot id={id} />
+          </Pick>
+        ))}
+      </div>
       <Group>
         <Row title={t('Warna aksen')}>
           <div className="swatches">
@@ -276,10 +308,7 @@ function Appearance() {
             ))}
           </div>
         </Row>
-        <Row title={t('Ilustrasi pemandangan')} sub={t('Malam di tema gelap, siang di tema terang.')}>
-          <Toggle action="bool:art" on={prefs.art} label={t('Ilustrasi pemandangan')} onChange={(art) => setPrefs({ art })} />
-        </Row>
-        <Row title={t('Animasi')} sub={t('Bintang, awan, burung, dan gerakan maskot.')}>
+        <Row title={t('Animasi')} sub={t('Gerakan pemandangan dan pet.')}>
           <Toggle action="bool:motion" on={prefs.motion} label={t('Animasi')} onChange={(motion) => setPrefs({ motion })} />
         </Row>
       </Group>

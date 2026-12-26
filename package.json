@@ -1,6 +1,6 @@
 {
   "name": "pi-desktop",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Aplikasi desktop untuk pi coding agent",
   "license": "MIT",
   "private": true,
@@ -10,7 +10,7 @@
     "build": "bash scripts/build.sh",
     "ui:dev": "vite",
     "ui:build": "tsc && vite build",
-    "test:e2e": "node tests/e2e.mjs && node tests/split.mjs && node tests/terminal.mjs && node tests/browser.mjs && node tests/files.mjs && node tests/editor.mjs && node tests/long.mjs && node tests/wheel.mjs && node tests/crash.mjs && node tests/graphics.mjs && node tests/english.mjs"
+    "test:e2e": "node tests/e2e.mjs && node tests/split.mjs && node tests/terminal.mjs && node tests/browser.mjs && node tests/files.mjs && node tests/editor.mjs && node tests/long.mjs && node tests/wheel.mjs && node tests/crash.mjs && node tests/graphics.mjs && node tests/english.mjs && node tests/scenery.mjs"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.4",

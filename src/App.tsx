@@ -18,6 +18,8 @@ import {
   useApp, openFolder, type Tab
 } from './store'
 import { Stopped, Thread } from './Thread'
+import { petOf } from './pets'
+import { Scene, sceneOf } from './scenes'
 import { Button, Cap, Cut, Down, Field, Find, Form, Guard, Icon, Mascot, ModelIcon, Option, Sep, Soft, Spacer, Tool } from './ui'
 
 const INSTALL = 'npm install -g @earendil-works/pi-coding-agent'
@@ -347,43 +349,6 @@ function Tabs() {
   )
 }
 
-const STARS = Array.from({ length: 47 }, (_, i) => ({
-  left: `${(i * 127.2) % 98}%`, top: `${(i * i * 19 + 7) % 43}%`, animationDelay: `${-((i % 17) * 0.47)}s`
-}))
-const PETALS = Array.from({ length: 9 }, (_, i) => ({
-  left: `${72 + ((i * 37) % 27)}%`, top: `${50 + ((i * 13) % 16)}%`, animationDelay: `${-i * 1.7}s`, animationDuration: `${12 + (i % 4) * 2}s`
-}))
-/** Malam: bintang dan meteor. Siang: awan, burung, dan kelopak bunga di pemandangan yang sama. */
-const Scene = memo(({ day }: { day: boolean }) =>
-  day ? (
-    <div id="scene" className="day" aria-hidden="true">
-      <div id="sky">
-        <div className="sun" />
-        <div className="clouds" />
-        <div className="birds">
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className="land" />
-        {PETALS.map((style, i) => (
-          <b key={i} className="petal" style={style} />
-        ))}
-      </div>
-    </div>
-  ) : (
-    <div id="scene" aria-hidden="true">
-      <div id="sky" />
-      <div id="stars">
-        {STARS.map((style, i) => (
-          <i key={i} style={style} />
-        ))}
-        <b />
-        <b />
-      </div>
-    </div>
-  )
-)
 const FRAME = 1000 / 10
 /**
  * Gerakan latar dijalankan 10 gambar per detik, dan berhenti saat jendela tidak dilihat.
@@ -407,21 +372,24 @@ function useCalmMotion(on: boolean) {
 
 function Welcome({ typing }: { typing: boolean }) {
   const { prefs, info } = useApp()
+  const pet = petOf(prefs.pet)
   return (
-    <section id="welcome" className={typing ? 'typing' : ''}>
-      <Button
-        action="pet" label={t('Sapa Pi')} cls="petBtn"
-        onClick={(e) => {
-          if (!isStill())
-            e.currentTarget.animate(
-              [{ transform: 'translateY(0)' }, { transform: 'translateY(-11px) rotate(-6deg)' }, { transform: 'none' }],
-              { duration: 380 }
-            )
-          toast(tr('Miaw! Ketik / untuk melihat prompt favoritmu.'))
-        }}
-      >
-        <Mascot />
-      </Button>
+    <section id="welcome" className={`${typing ? 'typing' : ''} ${pet ? '' : 'petless'}`}>
+      {pet && (
+        <Button
+          action="pet" label={t('Sapa Pi')} cls="petBtn"
+          onClick={(e) => {
+            if (!isStill())
+              e.currentTarget.animate(
+                [{ transform: 'translateY(0)' }, { transform: 'translateY(-11px) rotate(-6deg)' }, { transform: 'none' }],
+                { duration: 380 }
+              )
+            toast(`${t(pet.hello)} ${t('Ketik / untuk melihat prompt favoritmu.')}`)
+          }}
+        >
+          <Mascot />
+        </Button>
+      )}
       <h1>
         {t(isLight() ? 'Selamat siang,' : 'Selamat malam,')} <em>{prefs.name || info?.userName}</em>
       </h1>
@@ -737,7 +705,7 @@ function useExtensionDialogs(tab?: Tab) {
 
 // ---------- layar terbagi ----------
 function Pane({ tab, split }: { tab: Tab; split: boolean }) {
-  const { active, models } = useApp()
+  const { active, models, prefs } = useApp()
   const talking = hasMessages(tab) || !!tab.session
   const focus = () => focusPane(tab.id)
   return (
@@ -754,7 +722,7 @@ function Pane({ tab, split }: { tab: Tab; split: boolean }) {
         </div>
       )}
       <div id="center" className={talking ? 'talking' : ''}>
-        <Scene day={isLight()} />
+        <Scene id={sceneOf(prefs.scene)} day={isLight()} />
         <div id="studio">
           <Welcome typing={!!tab.draft} />
           {talking && (

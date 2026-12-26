@@ -1,6 +1,8 @@
 import { Component, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
-import { mascot, paths } from './icons'
+import { paths } from './icons'
 import { t } from './i18n'
+import { PETS, petOf } from './pets'
+import { useApp } from './store'
 
 export function Icon({ name, size = 18, cls = '' }: { name: string; size?: number; cls?: string }) {
   return (
@@ -28,8 +30,13 @@ export function FileIcon({ name, size = 15, other = 'file' }: { name: string; si
   const look = FILE_LOOKS.find(([test]) => test.test(name))
   return <Icon name={look?.[1] ?? other} size={size} cls={look ? `file-${look[2]}` : ''} />
 }
-const art = { __html: mascot() }
-export const Mascot = () => <span className="petArt" dangerouslySetInnerHTML={art} />
+const petArt = Object.fromEntries(PETS.map(({ id, art }) => [id, { __html: art }]))
+/** Pet pilihan pengguna, atau `id` tertentu di halaman pengaturan. */
+export function Mascot({ id }: { id?: string }) {
+  const { prefs } = useApp()
+  const pet = petOf(id ?? prefs.pet)
+  return pet && <span className={`petArt ${pet.id}`} dangerouslySetInnerHTML={petArt[pet.id]} />
+}
 export const Spacer = () => <i className="sp" />
 export const Sep = () => <i className="divider" />
 export const Down = () => <Icon name="down" size={14} />

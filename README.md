@@ -46,6 +46,12 @@ Tarik sebuah tab ke kiri atau kanan untuk membagi layar.
 |---|---|
 | <img src="docs/gambar/terminal.webp" alt="Terminal di bawah percakapan"> | <img src="docs/gambar/izin.webp" alt="Pi meminta izin sebelum menjalankan perintah"> |
 
+### Pemandangan dan pet pilihanmu
+Pegunungan, pantai, kota, salju, atau angkasa, masing-masing punya versi malam dan siang yang bergerak.
+Temannya juga bisa diganti: kucing, anjing, kelinci, rubah, panda, pinguin, katak, atau robot. Pilih di **Pengaturan → Tampilan**.
+
+<img src="docs/gambar/pemandangan.webp" alt="Beranda dengan pemandangan pantai, kota, salju, dan angkasa">
+
 ### Mode terang
 
 <img src="docs/gambar/beranda-siang.webp" alt="Beranda dengan pemandangan siang">

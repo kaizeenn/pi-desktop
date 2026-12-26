@@ -146,7 +146,7 @@ Susun setiap halaman dengan judul, satu kalimat penjelas, lalu beberapa kelompok
 | Indeks | Kelompok | Halaman | Isi dan batas pratinjau |
 | --- | --- | --- | --- |
 | 0 | Preferensi | Umum | Folder bawaan, pulihkan tab terakhir, perilaku Enter, bahasa Indonesia atau Inggris. Pemilihan folder memakai jalur contoh. |
-| 1 | Preferensi | Tampilan | Terang, Gelap, Ikut sistem, lima aksen, ilustrasi, animasi, ukuran huruf, lebar chat, Lega atau Rapat. |
+| 1 | Preferensi | Tampilan | Terang, Gelap, Ikut sistem, lima aksen, pemandangan, pet, animasi, ukuran huruf, lebar chat, Lega atau Rapat. |
 | 2 | Preferensi | Model dan provider | Model dan tingkat berpikir bawaan, favorit, model kustom. Login dan API key memakai data contoh. |
 | 3 | Preferensi | Izin dan keamanan | Mode izin, uji perintah, Selalu boleh, Selalu ditolak, folder tepercaya. |
 | 4 | Preferensi | Notifikasi | Selesai, butuh izin, gagal, suara, dan contoh pemberitahuan di aplikasi. |
@@ -255,6 +255,7 @@ Bagian ini mencatat perbedaan yang disengaja dari prototipe. Bila bertentangan d
 - **Lonceng di kanan atas** mengumpulkan pesan extension. Yang tetap muncul sebagai pemberitahuan: error, peringatan selagi bekerja, dan jawaban perintah extension yang diketik pengguna.
 - **File dan folder** bisa dilepas di mana saja di jendela.
 - **Lihat semua** membuka seluruh percakapan ke bawah di panel kiri, bukan dialog. Setiap baris punya tombol hapus.
+- **Pemandangan dan pet bisa diganti** di Pengaturan → Tampilan (`scenes.tsx`, `pets.ts`). Pemandangan selain pegunungan digambar oleh `python3 art/pemandangan.py`; benda bergeraknya berada di `.world` dengan letak dalam persen gambar. Menambah pet cukup satu entri `PETS`: separuh kiri digambar dengan huruf, sisanya dicerminkan. Di halaman pilihan, hanya pet yang ditunjuk yang bergerak.
 - **Kucing** berwarna oranye krem di tema terang dan ungu di tema gelap.
 - **Layar terbagi**: dua percakapan berdampingan, masing-masing dengan kolom pesan dan status sendiri. Garis aksen di atas menandai sisi yang dipakai. Tab dan percakapan di panel kiri bisa ditarik ke sisi kiri atau kanan; sisi seberangnya tetap berisi tab yang aktif. Di bawah 700px hanya sisi itu yang tampil.
 - **Nama di sapaan** diambil dari akun komputer dan bisa diganti di Umum.
