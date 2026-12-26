@@ -25,6 +25,9 @@ jobs:
             src-tauri/target
           key: windows-${{ hashFiles('src-tauri/Cargo.lock') }}-${{ github.run_id }}
           restore-keys: windows-
+      - name: Buang installer lama dari cache
+        shell: bash
+        run: rm -rf src-tauri/target/release/bundle
       - run: npm ci
       - run: npx tauri build
       - uses: actions/upload-artifact@v5
