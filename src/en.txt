@@ -657,3 +657,13 @@ Sidik jari SHA-256, untuk dicocokkan dengan yang tertera di perangkatnya:|SHA-25
 Izinnya hanya untuk alamat dan sertifikat ini. Bisa dicabut dari menu titik tiga.|This applies only to this address and certificate. You can undo it from the three-dot menu.
 Sertifikatnya tidak dikenal, dibuka dengan izinmu|Unrecognized certificate, opened with your permission
 Cabut izin sertifikat situs ini|Stop trusting this site's certificate
+Cara kerja Pi|How Pi works
+Hemat token|Save tokens
+Pi mengerjakan yang diminta saja, dan membaca seperlunya.|Pi does only what you ask and reads only what it needs.
+Browser bawaan|Built-in browser
+Dipakai Pi bila tugasnya memang butuh halaman web.|Pi uses it when a task really needs a web page.
+Pi memakainya hanya bila kamu menyebut browser.|Pi uses it only when you mention the browser.
+Pi tidak bisa memakainya. Kamu tetap bisa.|Pi can't use it. You still can.
+Bila perlu|When needed
+Bila diminta|When asked
+Mati|Off

@@ -253,7 +253,9 @@ async fn choose_folder(handle: AppHandle) -> Result<Option<String>> {
 async fn open_tab(handle: AppHandle, tab: String, cwd: String, session: Option<String>) -> Result<()> {
     let app = handle.state::<App>();
     let real = dunce::canonicalize(&cwd).ok().filter(|p| p.is_dir()).ok_or(format!("Folder tidak ditemukan: {cwd}"))?;
-    let program = env::pi(&app.env).ok_or(INSTALL_HINT)?;
+    let mut program = env::pi(&app.env).ok_or(INSTALL_HINT)?;
+    // Pilihan "Cara kerja Pi", dibaca approval-gate.js.
+    program.env("PI_DESKTOP_SETTINGS", &app.config);
     let pi = {
         let _guard = app.switching.lock().await;
         app.stop(&tab).await?;

@@ -20,7 +20,7 @@ import { Button, Cap, Down, Field, Find, Form, Icon, Mascot, ModelIcon, Option, 
 const NPM = 'npm:'
 const GROUPS: Record<number, string> = { 0: tr('Preferensi'), 5: tr('Kemampuan Pi'), 9: tr('Aplikasi') }
 const PAGES: [icon: string, title: string, description: string, tags: string, body: () => ReactNode][] = [
-  ['sliders', tr('Umum'), tr('Folder, tab, keyboard, dan bahasa.'), 'folder tab enter bahasa nama', General],
+  ['sliders', tr('Umum'), tr('Folder, tab, keyboard, dan bahasa.'), 'folder tab enter bahasa nama hemat token browser cara kerja', General],
   ['palette', tr('Tampilan'), tr('Sesuaikan tampilan ruang kerjamu.'), 'terang gelap ukuran huruf tema warna aksen lebar animasi kerapatan proses langkah ringkas terminal pemandangan pantai kota salju angkasa pet maskot kucing anjing', Appearance],
   ['layers', tr('Model dan provider'), tr('Pilih model untuk tab baru dan kelola akses provider.'), 'favorit akun login api key model bawaan kustom berpikir ollama', Models],
   ['shield', tr('Izin dan keamanan'), tr('Tentukan kapan Pi harus meminta persetujuan.'), 'mode otomatis perintah izinkan edit ditolak tepercaya git status', Security],
@@ -224,6 +224,14 @@ function General() {
         </div>
         <Row title={t('Buka lagi tab terakhir')} sub={t('Pulihkan tab saat aplikasi dibuka.')}>
           <Toggle action="bool:reopen" on={prefs.reopen} label={t('Buka lagi tab terakhir')} onChange={(reopen) => setPrefs({ reopen })} />
+        </Row>
+      </Group>
+      <Group title={t('Cara kerja Pi')}>
+        <Row title={t('Hemat token')} sub={t('Pi mengerjakan yang diminta saja, dan membaca seperlunya.')}>
+          <Toggle action="bool:thrifty" on={prefs.thrifty} label={t('Hemat token')} onChange={(thrifty) => setPrefs({ thrifty })} />
+        </Row>
+        <Row title={t('Browser bawaan')} sub={t({ need: 'Dipakai Pi bila tugasnya memang butuh halaman web.', ask: 'Pi memakainya hanya bila kamu menyebut browser.', off: 'Pi tidak bisa memakainya. Kamu tetap bisa.' }[prefs.piBrowser])}>
+          <Choice name="piBrowser" label={t('Browser bawaan')} value={prefs.piBrowser} options={[['need', t('Bila perlu')], ['ask', t('Bila diminta')], ['off', t('Mati')]]} onChange={(piBrowser) => setPrefs({ piBrowser })} />
         </Row>
       </Group>
       <Group title={t('Interaksi')}>

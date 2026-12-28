@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p foto; gagal=0
-          for t in browser e2e split editor files long english terminal scenery steps certificate; do
+          for t in browser e2e split editor files long english terminal scenery steps certificate thrifty; do
             echo "=== $t"; timeout 200 node tests/$t.mjs foto/$t > foto/$t.txt 2>&1 || gagal=1
             grep -E '✓|^Semua' foto/$t.txt || true; grep -vE '✓|^Semua|Warning' foto/$t.txt | grep . | (head -3; echo ...; tail -32) || true
             taskkill //IM pi-desktop.exe //T //F > /dev/null 2>&1 || true

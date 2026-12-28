@@ -15,6 +15,9 @@ export interface Prefs {
   art: boolean
   /** Proses kerja Pi dilipat jadi satu baris. */
   brief: boolean
+  /** Aturan hemat token dan pemakaian browser untuk pi; dibaca approval-gate.js. */
+  thrifty: boolean
+  piBrowser: 'need' | 'ask' | 'off'
   scene: string
   pet: string
   reopen: boolean
@@ -37,7 +40,7 @@ export interface Prefs {
 }
 export const SHORTCUTS = ['Ctrl N', 'Ctrl K', 'Ctrl ,']
 const defaults: Prefs = {
-  theme: 'dark', accent: 0, font: 16, width: 800, dense: false, motion: true, art: true, brief: true, scene: 'pegunungan', pet: 'kucing', reopen: true,
+  theme: 'dark', accent: 0, font: 16, width: 800, dense: false, motion: true, art: true, brief: true, thrifty: true, piBrowser: 'need', scene: 'pegunungan', pet: 'kucing', reopen: true,
   enter: 'send', lang: 'id', folder: '', name: '', faves: [], alerts: [true, true, true, false],
   keys: SHORTCUTS, narrow: false, terminalHeight: 280, browserWidth: 560, tree: false
 }

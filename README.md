@@ -129,6 +129,7 @@ Panel browser juga menampilkan file: gambar, PDF, Word, Excel/ODS/CSV, PowerPoin
 **Buka file…**, dengan melepas file ke panelnya, atau dengan mengklik nama file di jawaban Pi. `.doc`, `.odt`, dan tata letak PowerPoint butuh LibreOffice.
 
 Saat Pi memakai browser, kursor ungu bertanda **Pi** menunjukkan apa yang ia tuju. Ia bisa mengklik, mengarahkan mouse, dan menyeret; mouse milikmu tidak ikut bergerak.
+Pi memakai browser hanya bila tugasnya butuh halaman web, dan sesudah tiap tindakan hanya menerima bagian yang berubah. Di Pengaturan → Umum → Cara kerja Pi kamu bisa membuatnya hanya jalan bila diminta, mematikannya, atau mengatur mode **Hemat token**.
 Browser bawaan ditanyakan per situs, kecuali di mode Otomatis. Setelah membuka sebuah situs disetujui, Pi boleh membacanya tanpa bertanya;
 **Izinkan di situs ini** berlaku untuk semua tindakan sampai aplikasi ditutup.
 Situs dengan sertifikat buatan sendiri, seperti Proxmox, router, atau NAS, ditahan dulu dengan peringatan. **Tetap buka** mengizinkan sertifikat itu di alamat itu saja, dan bisa dicabut dari menu titik tiga. Pi tidak bisa mengizinkannya sendiri. Login situs disimpan di `~/.local/share/dev.pigui.desktop/browser`.

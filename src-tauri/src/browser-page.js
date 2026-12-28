@@ -1,7 +1,12 @@
 // Dijalankan di "dunia" JavaScript terpisah: halaman tidak bisa melihat atau mengubahnya.
 // Hasilnya untuk dibaca model, jadi berbahasa Inggris.
 globalThis.piPage ??= (() => {
-  let refs = []
+  // Nomor elemen tetap sama selama halamannya belum berganti, supaya setelah tindakan cukup perubahannya yang dikirim.
+  const numbers = new WeakMap()
+  const elements = new Map()
+  let shown = new Set()
+  /** Isi halaman yang terakhir diterima tiap percakapan. */
+  const told = {}
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'SVG', 'CANVAS', 'VIDEO', 'AUDIO', 'OBJECT'])
   const ACTIVE = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [contenteditable=""], [contenteditable=true], [onclick], [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=menuitem], [role=option], [role=combobox], [role=textbox], [role=searchbox]'
   const tidy = (text) => (text ?? '').replace(/\s+/g, ' ').trim()
@@ -36,7 +41,7 @@ globalThis.piPage ??= (() => {
   }
 
   function read() {
-    refs = []
+    shown = new Set()
     let out = ''
     const line = () => void (out && !out.endsWith('\n') && (out += '\n'))
     const walk = (node) => {
@@ -53,9 +58,15 @@ globalThis.piPage ??= (() => {
         const display = getComputedStyle(node).display
         const block = !/^(inline|contents|ruby)/.test(display)
         if (node.matches(ACTIVE)) {
-          refs.push(node)
+          let number = numbers.get(node)
+          if (!number) {
+            number = elements.size + 1
+            numbers.set(node, number)
+            elements.set(number, new WeakRef(node))
+          }
+          shown.add(number)
           if (block) line()
-          out += `${/\s$|^$/.test(out) ? '' : ' '}[${refs.length}] ${describe(node)} `
+          out += `${/\s$|^$/.test(out) ? '' : ' '}[${number}] ${describe(node)} `
           return
         }
         if (tag === 'IMG') return void (tidy(node.alt) && (out += ` (image: ${cut(tidy(node.alt))}) `))
@@ -84,10 +95,35 @@ globalThis.piPage ??= (() => {
     return out.replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim()
   }
 
+  /** Baris yang hilang dan yang baru sejak `before`. */
+  function changes(before, after) {
+    const count = new Map()
+    for (const line of before.split('\n')) count.set(line, (count.get(line) ?? 0) + 1)
+    const added = after.split('\n').filter((line) => {
+      const left = count.get(line)
+      if (left) count.set(line, left - 1)
+      return !left
+    })
+    const gone = before.split('\n').reverse().filter((line) => count.get(line) && count.set(line, count.get(line) - 1)).reverse()
+    return [...gone.map((line) => `- ${cut(line, 100)}`), ...added.map((line) => `+ ${line}`)].join('\n')
+  }
+  /** `part`: Pi hanya akan menerima sebagian. `after`: ini hasil tindakan, jadi cukup yang berubah bila halamannya panjang. */
+  function look(chat, part, after) {
+    const text = read()
+    const before = told[chat]
+    if (!part) told[chat] = text
+    const place = { top: Math.round(scrollY), view: innerHeight, height: document.documentElement.scrollHeight }
+    if (after && before !== undefined && text.length > 1500) {
+      const changed = changes(before, text)
+      if (changed.length < text.length * 0.6) return { ...place, changed }
+    }
+    return { ...place, text }
+  }
+
   const find = (ref) => {
-    const el = refs[ref - 1]
-    if (!el) throw `There is no element [${ref}]. Use action "read" to get current element numbers.`
-    if (!el.isConnected) throw `Element [${ref}] is gone because the page changed. Use action "read" again.`
+    const el = elements.get(ref)?.deref()
+    if (!elements.has(ref)) throw `There is no element [${ref}]. Use action "read" to get current element numbers.`
+    if (!el?.isConnected || !shown.has(ref)) throw `Element [${ref}] is gone because the page changed. Use action "read" again.`
     return el
   }
   const reveal = (el) => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
@@ -267,7 +303,7 @@ globalThis.piPage ??= (() => {
     }
   }
   return {
-    read: () => guarded(() => ({ text: read(), top: Math.round(scrollY), view: innerHeight, height: document.documentElement.scrollHeight })),
+    read: (chat, part, after) => guarded(() => look(chat, part, after)),
     act: (a) => guarded(() => ACT[a.action](a)),
     /** Bawa kursor ke elemen atau titik yang dituju. */
     aim: (a, from) => guarded(() => {
