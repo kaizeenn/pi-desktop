@@ -1,6 +1,6 @@
 [package]
 name = "pi-desktop"
-version = "0.13.0"
+version = "0.13.1"
 description = "Aplikasi desktop untuk pi coding agent"
 license = "MIT"
 edition = "2021"

@@ -52,8 +52,7 @@ await run(async () => {
   assert.ok((await bottom()) < 5, 'mengikuti jawaban')
   // Kotak pesan yang meninggi tidak menutupi ujung percakapan.
   await js(`const el = document.querySelector('#msg'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, 'a\\n'.repeat(8)); el.dispatchEvent(new Event('input', { bubbles: true }))`)
-  await sleep(300)
-  assert.ok((await bottom()) < 5, 'tetap di bawah')
+  await until('tetap di bawah', `const e = document.querySelector('#thread'); return document.querySelector('#msg').offsetHeight > 100 && e.scrollHeight - e.scrollTop - e.clientHeight < 5`)
   await js(`const el = document.querySelector('#msg'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, 'a'); el.dispatchEvent(new Event('input', { bubbles: true }))`)
   await sleep(300)
   await js(`const e = document.querySelector('#thread'); e.dispatchEvent(new WheelEvent('wheel', { deltaY: -20, bubbles: true })); e.scrollTop -= 20`)

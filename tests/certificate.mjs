@@ -40,8 +40,10 @@ const serve = async (pair) => {
   return { server, host: `127.0.0.1:${server.address().port}` }
 }
 const [a, b, c] = [await serve(first), await serve(second), await serve(first)]
+let passed = -1
 const go = async (text) => { await type('#address', text + ENTER); await sleep(300) }
-const warned = (site) => until(`peringatan untuk ${site}`, `return document.querySelector('.certificate > code')?.innerText === arguments[0]`, site)
+const names = () => ({ [a.host]: 'pertama', [b.host]: 'sertifikat lain', [c.host]: 'port lain' })
+const warned = (site) => until(`peringatan untuk ${names()[site]} (sudah lolos: ${++passed})`, `return document.querySelector('.certificate > code')?.innerText === arguments[0]`, site)
 const opened = () => until('halaman dan konsolnya terbuka', `return !document.querySelector('.certificate') && document.querySelector('.viewTab.active').innerText.includes('Konsol tersambung')`)
 const text = () => js(`return document.querySelector('.certificate').innerText`)
 const photo = (name) => process.argv[2] && screen(join(process.argv[2], `${name}.png`))
@@ -72,11 +74,11 @@ await run(async () => {
   await click('certificateAllow'); await opened()
   assert.ok(await js(`return !!document.querySelector('.browserBar .excepted')`), 'tandanya terlihat')
   await sleep(700); photo('terbuka')
-  // Alamat lain tetap ditahan, juga bila sertifikatnya sama.
+  // Sertifikat lain tetap ditahan, juga di alamat yang sama. Port lain dengan sertifikat yang sama berarti server yang sama.
   await go('https://' + b.host); await warned(b.host)
-  await go('https://' + c.host); await warned(c.host)
   await click('certificateBack'); await sleep(500)
-  console.log('✓ tetap buka, juga WebSocket; alamat lain tetap ditahan')
+  await go('https://' + c.host); await until('port lain terbuka', `return document.querySelector('#address').value.includes(arguments[0])`, c.host); await opened()
+  console.log('✓ tetap buka, juga WebSocket; sertifikat lain tetap ditahan')
 
   // Sertifikatnya diganti: ditanya lagi.
   a.server.setSecureContext(second); a.server.closeAllConnections()
@@ -100,7 +102,7 @@ await run(async () => {
   if (!(await js(`return !!document.querySelector('#browser')`))) await click('browser')
   await go('https://' + a.host); await opened()
   await click('browserMore'); await click('certificateRevoke'); await warned(a.host)
-  assert.ok(!Object.keys(JSON.parse(readFileSync(certificates(), 'utf8'))).includes(a.host))
+  assert.ok(!Object.keys(JSON.parse(readFileSync(certificates(), 'utf8'))).some((x) => x === a.host || x === c.host))
   assert.match(await text(), /tidak dikenal/)
   console.log('✓ izinnya diingat, dan bisa dicabut')
 })

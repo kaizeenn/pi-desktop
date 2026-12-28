@@ -1,4 +1,5 @@
 /** Menjalankan aplikasi asli lewat WebKitWebDriver (di Windows lewat edge.mjs), dengan HOME sementara, pi asli, dan model tiruan. */
+import { createServer } from 'node:net'
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -29,7 +30,13 @@ writeFileSync(join(config, 'settings.json'), JSON.stringify({ recents: [project,
 const keep = ['DISPLAY', 'XAUTHORITY', 'WAYLAND_DISPLAY', 'XDG_RUNTIME_DIR', 'DBUS_SESSION_BUS_ADDRESS', 'LANG', 'HTTPS_PROXY', 'NO_PROXY', 'SSL_CERT_FILE', 'NODE_EXTRA_CA_CERTS']
 const clean = Object.fromEntries(keep.filter((k) => process.env[k]).map((k) => [k, process.env[k]]))
 export const model = await startFakeModel()
-const PORT = 4400 + Math.floor(Math.random() * 500)
+// Diminta dari sistem, supaya tes yang jalan bersamaan tidak berebut.
+const PORT = await new Promise((done) => {
+  const probe = createServer().listen(0, '127.0.0.1', () => {
+    const { port } = probe.address()
+    probe.close(() => done(port))
+  })
+})
 const drive = () => windows ? edge.drive(binary, { ...process.env, HOME: home, USERPROFILE: home, APPDATA: join(home, 'AppData/Roaming'), LOCALAPPDATA: join(home, 'AppData/Local'), PATH: path, PI_OFFLINE: '1' }, PORT) : spawn('WebKitWebDriver', [`--port=${PORT}`], {
   env: { ...clean, HOME: home, USER: 'michael', PATH: path, SHELL: '/bin/bash', PI_OFFLINE: '1', TAURI_AUTOMATION: 'true', TAURI_WEBVIEW_AUTOMATION: 'true' },
   stdio: 'ignore'

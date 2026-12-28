@@ -234,7 +234,7 @@ fn add(handle: &AppHandle, tab: &str, view: &WebView) -> Option<()> {
             certificates::clear(&id);
         }
         LoadEvent::Committed => {
-            // WebKit mengingat izin per host sampai aplikasi ditutup. Port lain, atau izin yang sudah dicabut, ditahan di sini.
+            // WebKit mengingat izin per host sampai aplikasi ditutup; yang izinnya sudah dicabut ditahan di sini.
             let url = view.uri().unwrap_or_default();
             if let Some((certificate, errors)) = view.tls_info().filter(|(_, errors)| url.starts_with("https://") && !errors.is_empty()) {
                 let pem = certificate.certificate_pem().unwrap_or_default();

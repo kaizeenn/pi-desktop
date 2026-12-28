@@ -1,5 +1,5 @@
 //! Sertifikat yang tidak dikenal (Proxmox, router, NAS): halamannya ditahan sampai pengguna sendiri yang mengizinkan.
-//! Izin hanya berlaku untuk satu sertifikat di satu alamat, dan diingat sampai dicabut. Semuanya di thread utama.
+//! Izin hanya berlaku untuk satu sertifikat di satu alamat (port mana pun: sertifikatnya sama, jadi servernya sama), dan diingat sampai dicabut. Semuanya di thread utama.
 use super::*;
 use sha2::{Digest, Sha256};
 
@@ -22,6 +22,11 @@ thread_local! {
 fn place_of(url: &str) -> String {
     let Ok(url) = url::Url::parse(url) else { return String::new() };
     format!("{}:{}", url.host_str().unwrap_or(""), url.port_or_known_default().unwrap_or(0))
+}
+
+/// Host dari `place_of`. Alamat IPv6 memakai kurung, jadi titik dua terakhir selalu milik port.
+fn host_of(place: &str) -> &str {
+    place.rsplit_once(':').map_or(place, |(host, _)| host)
 }
 
 /// Isi sertifikat pertama, supaya beda baris baru atau rantai tidak dianggap sertifikat lain.
@@ -69,12 +74,24 @@ fn save(handle: &AppHandle) {
 /// Host (tanpa port) dan sertifikat yang pernah diizinkan.
 #[cfg(target_os = "linux")]
 pub fn all(handle: &AppHandle) -> Vec<(String, String)> {
-    with(handle, |kept| kept.iter().map(|(place, pem)| (place.rsplit_once(':').map_or(place.as_str(), |(host, _)| host).to_string(), pem.clone())).collect())
+    with(handle, |kept| kept.iter().map(|(place, pem)| (host_of(place).to_string(), pem.clone())).collect())
 }
 
 pub fn trusted(handle: &AppHandle, url: &str, pem: &str) -> bool {
+    let place = place_of(url);
+    let (good, new) = with(handle, |kept| {
+        let good = allows(kept, &place, pem);
+        (good, good && kept.insert(place, pem.into()).is_none())
+    });
+    if new {
+        save(handle);
+    }
+    good
+}
+
+fn allows(kept: &HashMap<String, String>, place: &str, pem: &str) -> bool {
     let own = der(pem);
-    !own.is_empty() && with(handle, |kept| kept.get(&place_of(url)).is_some_and(|known| der(known) == own))
+    !own.is_empty() && kept.iter().any(|(known, pem)| host_of(known) == host_of(place) && der(pem) == own)
 }
 
 /// Situs ini dibuka dengan izin pengguna, bukan karena sertifikatnya dikenal.
@@ -105,7 +122,11 @@ pub fn accept(handle: &AppHandle, tab: &str, fingerprint_seen: &str) -> Option<B
 }
 
 pub fn revoke(handle: &AppHandle, url: &str) {
-    with(handle, |kept| kept.remove(&place_of(url)));
+    with(handle, |kept| {
+        let place = place_of(url);
+        let gone = kept.get(&place).map(|pem| der(pem)).unwrap_or_default();
+        kept.retain(|known, pem| host_of(known) != host_of(&place) || der(pem) != gone);
+    });
     save(handle);
 }
 
@@ -154,6 +175,14 @@ mod tests {
         assert_eq!(place_of("https://pve.lan:8006/#v1"), "pve.lan:8006");
         assert_eq!(place_of("https://www.contoh.com/a"), "www.contoh.com:443");
         assert_eq!(place_of("https://a@192.168.1.10:8006"), "192.168.1.10:8006");
+    }
+
+    #[test]
+    fn allowed_on_any_port_of_the_same_host_only() {
+        let pem = |body: &str| format!("-----BEGIN CERTIFICATE-----\n{body}\n-----END CERTIFICATE-----");
+        let kept = HashMap::from([("pve.lan:8006".to_string(), pem("YWJj")), ("[fd00::1]:8006".to_string(), pem("YWJj"))]);
+        assert!(allows(&kept, "pve.lan:8006", &pem("YWJj")) && allows(&kept, "pve.lan:8007", &pem("YWJj")) && allows(&kept, "[fd00::1]:443", &pem("YWJj")));
+        assert!(!allows(&kept, "pve.lan:8006", &pem("ZGVm")) && !allows(&kept, "lain.lan:8006", &pem("YWJj")) && !allows(&kept, "pve.lan:8006", ""));
     }
 
     #[test]
