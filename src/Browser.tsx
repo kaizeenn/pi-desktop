@@ -1,7 +1,7 @@
 // Panel browser: baris tab, bilah alamat, dan isinya. Halaman situs digambar WebView asli yang ditaruh Rust
 // di atas kotak `#browserView`; file digambar oleh Preview.tsx.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { api } from './api'
+import { api, type Blocked } from './api'
 import { Tree } from './Files'
 import { t, tr } from './i18n'
 import { Preview } from './Preview'
@@ -52,7 +52,7 @@ function usePlace(view: React.RefObject<HTMLDivElement | null>, hidden: boolean)
         const x = document.querySelector(query)?.getBoundingClientRect()
         return !!x && x.width > 0 && x.left < r.right && x.right > r.left && x.top < r.bottom && x.bottom > r.top
       }
-      const covered = hidden || page !== null || !!modal || drawer || document.body.classList.contains('dragging') || (!!float && overlaps('#float')) || (!!notice && overlaps('#notice'))
+      const covered = hidden || !!tab?.page.blocked || page !== null || !!modal || drawer || document.body.classList.contains('dragging') || (!!float && overlaps('#float')) || (!!notice && overlaps('#notice'))
       const area = covered || !tab?.web || !tab.page.url ? null : [Math.round(r.left), Math.round(r.top), Math.round(r.right) - Math.round(r.left), Math.round(r.bottom) - Math.round(r.top)]
       const id = tab?.web ? tab.id : null
       const key = JSON.stringify([id, area])
@@ -77,6 +77,48 @@ function usePlace(view: React.RefObject<HTMLDivElement | null>, hidden: boolean)
     document.body.style.removeProperty('--notice')
     void api.browserPlace(null, null)
   }, [])
+}
+
+const REASONS: Record<string, string> = {
+  unknown: tr('Sertifikatnya buatan sendiri, atau dari penerbit yang tidak dikenal.'),
+  name: tr('Sertifikatnya dibuat untuk alamat lain.'),
+  expired: tr('Sertifikatnya sudah kedaluwarsa.'),
+  early: tr('Sertifikatnya belum berlaku. Periksa juga jam komputermu.'),
+  weak: tr('Sertifikatnya memakai enkripsi yang sudah tidak aman.'),
+  revoked: tr('Sertifikatnya sudah dicabut penerbitnya, jadi tidak bisa diizinkan.'),
+  invalid: tr('Sertifikatnya tidak bisa diperiksa.')
+}
+/** Halaman yang ditahan karena sertifikatnya. Hanya pengguna yang bisa mengizinkannya, bukan Pi. */
+function Certificate({ tab, blocked }: { tab: string; blocked: Blocked }) {
+  const { site, reasons, fingerprint, local, changed } = blocked
+  const risky = changed || !local
+  return (
+    <div className={`certificate ${risky ? 'risky' : ''}`} role="alert">
+      <i className="seal"><Icon name="shield" size={26} /></i>
+      <h2>{t(changed ? 'Sertifikat situs ini berubah' : 'Sertifikat situs ini tidak dikenal')}</h2>
+      <code>{site}</code>
+      <p>
+        {t(
+          changed ? 'Sertifikatnya berbeda dari yang dulu kamu izinkan. Lanjutkan hanya bila kamu tahu sertifikatnya memang diganti.'
+          : local ? 'Ini wajar untuk perangkat di jaringanmu sendiri, seperti Proxmox, router, atau NAS.'
+          : 'Situs di internet seharusnya punya sertifikat yang sah. Bisa jadi ada yang menyadap, jadi jangan masukkan sandi di sini.'
+        )}
+      </p>
+      <div className="row">
+        <Soft action="certificateBack" onClick={() => void api.browserDo(tab, 'back')}>{t('Batal')}</Soft>
+        {!reasons.includes('revoked') && (
+          <Button action="certificateAllow" cls={risky ? 'soft' : 'primary'} onClick={() => void api.browserCertificate(tab, fingerprint).catch(fail)}>{t('Tetap buka')}</Button>
+        )}
+      </div>
+      <details>
+        <summary data-do="certificateMore">{t('Rincian')}</summary>
+        <ul>{reasons.map((reason) => <li key={reason}>{t(REASONS[reason] ?? REASONS.invalid)}</li>)}</ul>
+        <p>{t('Sidik jari SHA-256, untuk dicocokkan dengan yang tertera di perangkatnya:')}</p>
+        <code>{fingerprint}</code>
+        <p>{t('Izinnya hanya untuk alamat dan sertifikat ini. Bisa dicabut dari menu titik tiga.')}</p>
+      </details>
+    </div>
+  )
 }
 
 function Strip() {
@@ -171,6 +213,7 @@ export function Browser({ hidden }: { hidden: boolean }) {
           action="browserReload" icon={page.loading ? 'x' : 'reload'} size={16} label={t(page.loading ? 'Hentikan pemuatan' : 'Muat ulang')} disabled={!page.url && !file?.path}
           onClick={() => void reloadView(tab!.id)}
         />}
+        {page.excepted && !file && <span className="square excepted" role="img" aria-label={t('Sertifikatnya tidak dikenal, dibuka dengan izinmu')} title={t('Sertifikatnya tidak dikenal, dibuka dengan izinmu')}><Icon name="shield" size={15} /></span>}
         <input
           id="address" ref={address} aria-label={t('Alamat atau kata pencarian')} placeholder={t('Alamat atau kata pencarian')} autoComplete="off" spellCheck={false}
           value={typed ?? (file ? shortPath(file.path) || file.name : page.url)} onChange={(e) => setTyped(e.target.value)} onFocus={(e) => e.currentTarget.select()} onBlur={() => setTyped(null)}
@@ -188,7 +231,7 @@ export function Browser({ hidden }: { hidden: boolean }) {
             {t('Ambil alih')}
           </Button>
         )}
-        <Tool action="browserPicture" icon={file ? 'paper' : 'camera'} size={17} label={t(file ? 'Lampirkan ke pesan' : 'Lampirkan tangkapan layar ke pesan')} disabled={!page.url && !file} onClick={() => void attach().catch(fail)} />
+        <Tool action="browserPicture" icon={file ? 'paper' : 'camera'} size={17} label={t(file ? 'Lampirkan ke pesan' : 'Lampirkan tangkapan layar ke pesan')} disabled={(!page.url && !file) || !!page.blocked} onClick={() => void attach().catch(fail)} />
         <Tool
           action="browserMore" icon="dots" size={17} label={t('Lainnya')}
           onClick={(e) =>
@@ -198,6 +241,7 @@ export function Browser({ hidden }: { hidden: boolean }) {
                 {!tab?.edit && editable(file) && <Option action="editText" icon="edit" text={t('Edit sebagai teks')} onClick={() => (closeFloat(), editFile(file!))} />}
                 {file?.path && <Option action="openCode" icon="code" text={t('Buka di VS Code')} onClick={() => (closeFloat(), api.openCode(file.path, 1).catch(fail))} />}
                 {file?.path && <Option action="openOutside" icon="outside" text={t('Buka dengan aplikasi lain')} onClick={() => (closeFloat(), api.openFile(file.path).catch(fail))} />}
+                {tab?.web && page.excepted && <Option action="certificateRevoke" icon="shield" text={t('Cabut izin sertifikat situs ini')} onClick={() => (closeFloat(), api.browserCertificate(tab.id, null).catch(fail))} />}
                 {tab?.web && page.url && (
                   <>
                     {!file && <Option action="browserOutside" icon="outside" text={t('Buka di browser komputer')} onClick={() => (closeFloat(), api.openUrl(page.url).catch(fail))} />}
@@ -225,7 +269,7 @@ export function Browser({ hidden }: { hidden: boolean }) {
       <div className="viewBody">
       {prefs.tree && <Tree />}
       <div id="browserView" ref={view}>
-        {tab && !tab.web ? <Preview key={tab.id} tab={tab} /> : page.url || page.loading || file ? (
+        {tab && !tab.web ? <Preview key={tab.id} tab={tab} /> : tab && page.blocked ? <Certificate key={page.blocked.fingerprint} tab={tab.id} blocked={page.blocked} /> : page.url || page.loading || file ? (
           <>
             <Icon name={tab ? iconOf(tab) : 'globe'} size={34} />
             <p>{tab && nameOf(tab)}</p>

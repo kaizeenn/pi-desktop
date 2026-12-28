@@ -34,7 +34,7 @@ jobs:
         run: |
           export PI_DESKTOP_BIN=/usr/bin/pi-desktop USER=root; gagal=0; mkdir -p foto
           chown -R root .
-          for t in e2e split editor files long browser english terminal wheel crash scenery steps; do
+          for t in e2e split editor files long browser english terminal wheel crash scenery steps certificate; do
             echo "=== $t"; timeout 240 xvfb-run -a -s '-screen 0 1360x860x24' dbus-run-session node tests/$t.mjs foto/$t > foto/$t.txt 2>&1 || gagal=1
             grep -E '✓|^Semua' foto/$t.txt || true; grep -E 'Error|Tidak terjadi|mjs:' foto/$t.txt | head -12 || true
           done

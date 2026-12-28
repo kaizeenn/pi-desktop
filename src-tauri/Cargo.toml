@@ -1,6 +1,6 @@
 [package]
 name = "pi-desktop"
-version = "0.12.1"
+version = "0.13.0"
 description = "Aplikasi desktop untuk pi coding agent"
 license = "MIT"
 edition = "2021"
@@ -26,6 +26,7 @@ calamine = { version = "0.41", features = ["chrono"] }
 csv = "1"
 url = "2"
 dunce = "1"
+sha2 = "0.11"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

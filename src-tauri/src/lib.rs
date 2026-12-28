@@ -893,7 +893,7 @@ pub fn run() {
             preview_rule, add_project, remove_project, git_branch, choose_files, attach_paths,
             open_terminal, write_terminal, resize_terminal, drawn_terminal, close_terminal,
             browser::browser_go, browser::browser_do, browser::browser_place, browser::browser_picture,
-            browser::browser_forget, browser::browser_trust, browser::browser_hold, files::file_info, files::choose_file, files::file_bytes,
+            browser::browser_forget, browser::browser_trust, browser::browser_certificate, browser::browser_hold, files::file_info, files::choose_file, files::file_bytes,
             files::file_text, files::file_save, files::file_committed, files::folder_list, files::project_files, files::open_code, files::file_sheet, files::file_office, files::open_file, list_sessions, search_sessions, delete_sessions, rename_session, export_sessions, session_folder,
             usage, instructions, save_instructions, prompts, save_prompt, delete_prompt, resources,
             toggle_resource, install_package, remove_package, mcp_servers, mcp_status, mcp_add, mcp_remove,

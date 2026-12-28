@@ -17,6 +17,7 @@ use tokio::sync::oneshot;
 #[cfg_attr(windows, path = "browser/windows.rs")]
 mod engine;
 pub use engine::install;
+mod certificates;
 use engine::View;
 
 use crate::permission::{Mode, Verdict};
@@ -96,12 +97,20 @@ fn ensure(handle: &AppHandle, tab: &str) -> Option<View> {
 
 /// Ceritakan keadaan tab ke tampilan aplikasi.
 fn changed(handle: &AppHandle, tab: &str, view: &View) {
+    if let Some(blocked) = certificates::blocked(tab) {
+        let _ = handle.emit(
+            "browser",
+            json!({ "tab": tab, "url": blocked.url, "title": "", "loading": false, "back": true, "forward": false, "blocked": blocked.describe(handle) }),
+        );
+        return;
+    }
     let url = view.url();
     let _ = handle.emit(
         "browser",
         json!({
             "tab": tab, "url": if url == "about:blank" { "" } else { url.as_str() }, "title": view.title(),
-            "loading": view.loading(), "back": view.can_go_back(), "forward": view.can_go_forward()
+            "loading": view.loading(), "back": view.can_go_back(), "forward": view.can_go_forward(),
+            "excepted": certificates::excepted(handle, &url)
         }),
     );
 }
@@ -252,6 +261,19 @@ pub fn browser_do(handle: AppHandle, tab: String, action: String) -> Result<()> 
                 return close(&app, &tab);
             }
             let Some(view) = view(&tab) else { return };
+            if let Some(blocked) = certificates::blocked(&tab) {
+                match action.as_str() {
+                    // Halaman yang ditahan belum masuk riwayat: cukup tinggalkan.
+                    "back" => {
+                        certificates::clear(&tab);
+                        view.leave();
+                        changed(&app, &tab, &view);
+                        return;
+                    }
+                    "reload" => return view.load(&blocked.url),
+                    _ => {}
+                }
+            }
             match action.as_str() {
                 "back" => view.back(),
                 "forward" => view.forward(),
@@ -309,7 +331,34 @@ pub async fn browser_picture(handle: AppHandle, tab: String) -> Result<String> {
 #[tauri::command]
 pub async fn browser_forget(handle: AppHandle) -> Result<()> {
     let app = handle.clone();
-    ask(&handle, move |tx| engine::forget(&app, move |done| drop(tx.send(done)))).await?
+    ask(&handle, move |tx| {
+        certificates::forget(&app);
+        engine::forget(&app, move |done| drop(tx.send(done)))
+    })
+    .await?
+}
+
+/// Izinkan sertifikat yang sedang ditahan (`fingerprint` yang dilihat pengguna), atau cabut izin situs di tab ini.
+#[tauri::command]
+pub fn browser_certificate(handle: AppHandle, tab: String, fingerprint: Option<String>) -> Result<()> {
+    let app = handle.clone();
+    handle
+        .run_on_main_thread(move || {
+            let Some(view) = view(&tab) else { return };
+            match fingerprint {
+                Some(seen) => {
+                    if let Some(blocked) = certificates::accept(&app, &tab, &seen) {
+                        engine::trust(&blocked);
+                        view.load(&blocked.url);
+                    }
+                }
+                None => {
+                    certificates::revoke(&app, &view.url());
+                    view.distrust();
+                }
+            }
+        })
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -376,14 +425,15 @@ struct Now {
     url: String,
     title: String,
     loading: bool,
+    /// Ditahan karena sertifikatnya; isinya penjelasan untuk Pi.
+    blocked: Option<String>,
 }
 async fn now(handle: &AppHandle, tab: &str) -> Result<Now> {
     let tab = tab.to_string();
     ask(handle, move |tx| {
-        let now = view(&tab).map(|view| Now {
-            url: view.url(),
-            title: view.title(),
-            loading: view.loading(),
+        let now = view(&tab).map(|view| match certificates::blocked(&tab) {
+            Some(blocked) => Now { url: blocked.url.clone(), title: String::new(), loading: false, blocked: Some(blocked.for_pi()) },
+            None => Now { url: view.url(), title: view.title(), loading: view.loading(), blocked: None },
         });
         let _ = tx.send(now.unwrap_or_default());
     })
@@ -578,7 +628,11 @@ async fn act(handle: &AppHandle, app: &App, request: &Value) -> Result<Value> {
         _ => {}
     }
     let tab = if action == "tab" { numbered(handle, input).await? } else { current(handle).await? };
-    let before = site_of(&now(handle, &tab).await?.url);
+    let there = now(handle, &tab).await?;
+    if let Some(why) = there.blocked.filter(|_| !["back", "tab", "wait"].contains(&action)) {
+        return Err(why);
+    }
+    let before = site_of(&there.url);
     if before.is_empty() {
         return Err("No page is open. Use action \"open\" first.".into());
     }
@@ -762,6 +816,9 @@ async fn tabs(handle: &AppHandle, app: &App) -> Result<Value> {
 /// Keadaan halaman setelah tindakan. Situs yang belum diizinkan hanya disebut namanya.
 async fn report(handle: &AppHandle, app: &App, tab: &str, auto: bool, input: &Value) -> Result<Value> {
     let now = now(handle, tab).await?;
+    if let Some(why) = now.blocked {
+        return Ok(json!({ "text": why }));
+    }
     let site = site_of(&now.url);
     let notes: String = ask(handle, |tx| drop(tx.send(NOTES.take()))).await?.into_iter().map(|note| note + "\n").collect();
     let may_read = auto || app.access.sites.lock().unwrap().contains(&site) || app.access.readable.lock().unwrap().contains(&site);

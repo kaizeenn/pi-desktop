@@ -22,6 +22,19 @@ export interface BrowserPage {
   loading: boolean
   back: boolean
   forward: boolean
+  /** Ditahan karena sertifikatnya tidak dikenal. */
+  blocked?: Blocked
+  /** Dibuka dengan izin pengguna walau sertifikatnya tidak dikenal. */
+  excepted?: boolean
+}
+export interface Blocked {
+  site: string
+  reasons: string[]
+  fingerprint: string
+  /** Alamat di jaringan sendiri. */
+  local: boolean
+  /** Situs ini pernah diizinkan, dengan sertifikat lain. */
+  changed: boolean
 }
 export type FileKind = 'web' | 'image' | 'docx' | 'sheet' | 'office' | 'markdown' | 'text' | 'unknown'
 export interface FileInfo {
@@ -156,6 +169,8 @@ export const api = {
   browserPicture: (tab: string) => invoke<string>('browser_picture', { tab }),
   browserForget: () => invoke<void>('browser_forget'),
   browserHold: (held: boolean, ended = false) => invoke<void>('browser_hold', { held, ended }),
+  /** Izinkan sertifikat yang sidik jarinya dilihat pengguna, atau cabut izinnya (null). */
+  browserCertificate: (tab: string, fingerprint: string | null) => invoke<void>('browser_certificate', { tab, fingerprint }),
   browserTrust: (site: string) => invoke<void>('browser_trust', { site }),
   fileInfo: (path: string, cwd = '') => invoke<FileInfo>('file_info', { path, cwd }),
   chooseFile: (cwd: string) => invoke<string | null>('choose_file', { cwd }),

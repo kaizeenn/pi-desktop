@@ -130,7 +130,8 @@ Panel browser juga menampilkan file: gambar, PDF, Word, Excel/ODS/CSV, PowerPoin
 
 Saat Pi memakai browser, kursor ungu bertanda **Pi** menunjukkan apa yang ia tuju. Ia bisa mengklik, mengarahkan mouse, dan menyeret; mouse milikmu tidak ikut bergerak.
 Browser bawaan ditanyakan per situs, kecuali di mode Otomatis. Setelah membuka sebuah situs disetujui, Pi boleh membacanya tanpa bertanya;
-**Izinkan di situs ini** berlaku untuk semua tindakan sampai aplikasi ditutup. Login situs disimpan di `~/.local/share/dev.pigui.desktop/browser`.
+**Izinkan di situs ini** berlaku untuk semua tindakan sampai aplikasi ditutup.
+Situs dengan sertifikat buatan sendiri, seperti Proxmox, router, atau NAS, ditahan dulu dengan peringatan. **Tetap buka** mengizinkan sertifikat itu di alamat itu saja, dan bisa dicabut dari menu titik tiga. Pi tidak bisa mengizinkannya sendiri. Login situs disimpan di `~/.local/share/dev.pigui.desktop/browser`.
 Aturan ini untuk Pi; perintah yang kamu ketik sendiri di terminal tidak dibatasi.
 Ini bukan sandbox. Aturan membandingkan teks, tool baca tidak dibatasi, dan perintah yang diizinkan berjalan dengan hak akses akunmu.
 Isi `.pi/` di sebuah proyek hanya dimuat bila foldernya ada di **Folder tepercaya**.

@@ -39,6 +39,12 @@ impl View {
     pub fn back(&self) {
         self.0.go_back();
     }
+    /// Halaman yang gagal dimuat tidak menggantikan halaman sebelumnya.
+    pub fn leave(&self) {}
+    /// Izinnya dicabut; pemeriksaan saat halaman tiba yang akan menahannya.
+    pub fn distrust(&self) {
+        self.0.reload();
+    }
     pub fn forward(&self) {
         self.0.go_forward();
     }
@@ -148,8 +154,38 @@ fn context(handle: &AppHandle) -> WebContext {
         });
         download.connect_failed(move |_, error| drop(failed.emit("browser-download", json!({ "error": error.to_string() }))));
     });
+    for (host, pem) in certificates::all(handle) {
+        allow(&context, &host, &pem);
+    }
     CONTEXT.set(Some(context.clone()));
     context
+}
+
+fn allow(context: &WebContext, host: &str, pem: &str) {
+    if let Ok(certificate) = gtk::gio::TlsCertificate::from_pem(pem) {
+        context.allow_tls_certificate_for_host(&certificate, host);
+    }
+}
+/// Izinkan sertifikat yang baru disetujui pengguna.
+pub fn trust(blocked: &certificates::Blocked) {
+    let host = url::Url::parse(&blocked.url).ok().and_then(|url| url.host_str().map(String::from)).unwrap_or_default();
+    if let Some(context) = CONTEXT.with_borrow(Clone::clone) {
+        allow(&context, &host, blocked.pem());
+    }
+}
+
+fn reasons(errors: gtk::gio::TlsCertificateFlags) -> Vec<&'static str> {
+    use gtk::gio::TlsCertificateFlags as Flags;
+    let known = [
+        (Flags::REVOKED, "revoked"),
+        (Flags::EXPIRED, "expired"),
+        (Flags::NOT_ACTIVATED, "early"),
+        (Flags::BAD_IDENTITY, "name"),
+        (Flags::INSECURE, "weak"),
+        (Flags::UNKNOWN_CA, "unknown"),
+    ];
+    let found: Vec<_> = known.into_iter().filter(|(flag, _)| errors.contains(*flag)).map(|(_, name)| name).collect();
+    if found.is_empty() { vec!["invalid"] } else { found }
 }
 
 /// Tab baru.
@@ -192,10 +228,48 @@ fn add(handle: &AppHandle, tab: &str, view: &WebView) -> Option<()> {
     view.connect_uri_notify(a);
     view.connect_title_notify(b);
     view.connect_is_loading_notify(c);
-    view.connect_load_changed(move |view, event| {
-        if event == LoadEvent::Committed {
+    let (guard, id) = (handle.clone(), tab.to_string());
+    view.connect_load_changed(move |view, event| match event {
+        LoadEvent::Started => {
+            certificates::clear(&id);
+        }
+        LoadEvent::Committed => {
+            // WebKit mengingat izin per host sampai aplikasi ditutup. Port lain, atau izin yang sudah dicabut, ditahan di sini.
+            let url = view.uri().unwrap_or_default();
+            if let Some((certificate, errors)) = view.tls_info().filter(|(_, errors)| url.starts_with("https://") && !errors.is_empty()) {
+                let pem = certificate.certificate_pem().unwrap_or_default();
+                if !certificates::trusted(&guard, &url, &pem) {
+                    certificates::block(&id, &url, pem.into(), reasons(errors));
+                    view.stop_loading();
+                }
+            }
             d(view);
         }
+        _ => {}
+    });
+    // Sambungan yang ditolak karena sertifikatnya kadang dilaporkan WebKit sebagai pembatalan; muat lagi untuk alasan aslinya.
+    // Berhenti atas permintaan pengguna punya jenis kesalahan sendiri, jadi tidak ikut terulang.
+    let tries = Cell::new(0);
+    view.connect_load_failed(move |view, _, url, error| {
+        if !url.starts_with("https://") || !error.matches(gtk::gio::IOErrorEnum::Cancelled) || tries.get() >= 3 {
+            tries.set(0);
+            return false;
+        }
+        tries.set(tries.get() + 1);
+        let (view, url) = (view.clone(), url.to_string());
+        gtk::glib::timeout_add_local_once(Duration::from_millis(150), move || {
+            // Pengguna bisa saja sudah menuju tempat lain, atau menutup tabnya.
+            if !view.is_loading() {
+                view.load_uri(&url);
+            }
+        });
+        true
+    });
+    let (guard, id) = (handle.clone(), tab.to_string());
+    view.connect_load_failed_with_tls_errors(move |view, url, certificate, errors| {
+        certificates::block(&id, url, certificate.certificate_pem().unwrap_or_default().into(), reasons(errors));
+        changed(&guard, &id, &View(view.clone()));
+        true
     });
     let (opener, parent) = (handle.clone(), tab.to_string());
     view.connect_create(move |view, action| {

@@ -639,3 +639,21 @@ Melihat folder|Listing a folder
 Memakai browser|Using the browser
 Sembunyikan langkah|Hide steps
 Lihat langkah|Show steps
+Sertifikatnya buatan sendiri, atau dari penerbit yang tidak dikenal.|The certificate is self-signed, or from an unknown issuer.
+Sertifikatnya dibuat untuk alamat lain.|The certificate was made for a different address.
+Sertifikatnya sudah kedaluwarsa.|The certificate has expired.
+Sertifikatnya belum berlaku. Periksa juga jam komputermu.|The certificate is not valid yet. Check your computer's clock too.
+Sertifikatnya memakai enkripsi yang sudah tidak aman.|The certificate uses encryption that is no longer secure.
+Sertifikatnya sudah dicabut penerbitnya, jadi tidak bisa diizinkan.|The issuer has revoked this certificate, so it cannot be allowed.
+Sertifikatnya tidak bisa diperiksa.|The certificate could not be verified.
+Sertifikat situs ini berubah|This site's certificate has changed
+Sertifikat situs ini tidak dikenal|This site's certificate is not recognized
+Sertifikatnya berbeda dari yang dulu kamu izinkan. Lanjutkan hanya bila kamu tahu sertifikatnya memang diganti.|It differs from the one you allowed before. Continue only if you know the certificate was replaced.
+Ini wajar untuk perangkat di jaringanmu sendiri, seperti Proxmox, router, atau NAS.|This is normal for devices on your own network, such as Proxmox, a router, or a NAS.
+Situs di internet seharusnya punya sertifikat yang sah. Bisa jadi ada yang menyadap, jadi jangan masukkan sandi di sini.|Sites on the internet should have a valid certificate. Someone may be intercepting the connection, so don't enter passwords here.
+Tetap buka|Open anyway
+Rincian|Details
+Sidik jari SHA-256, untuk dicocokkan dengan yang tertera di perangkatnya:|SHA-256 fingerprint, to compare with the one shown on the device:
+Izinnya hanya untuk alamat dan sertifikat ini. Bisa dicabut dari menu titik tiga.|This applies only to this address and certificate. You can undo it from the three-dot menu.
+Sertifikatnya tidak dikenal, dibuka dengan izinmu|Unrecognized certificate, opened with your permission
+Cabut izin sertifikat situs ini|Stop trusting this site's certificate

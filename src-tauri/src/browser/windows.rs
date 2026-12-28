@@ -5,7 +5,7 @@ use std::sync::atomic::Ordering::Relaxed;
 use tauri::{WebviewWindow, WindowEvent};
 use webview2_com::Microsoft::Web::WebView2::Win32::*;
 use webview2_com::{
-    take_pwstr, AcceleratorKeyPressedEventHandler, CallDevToolsProtocolMethodCompletedHandler, ContainsFullScreenElementChangedEventHandler, ContextMenuRequestedEventHandler,
+    take_pwstr, AcceleratorKeyPressedEventHandler, ClearServerCertificateErrorActionsCompletedHandler, ServerCertificateErrorDetectedEventHandler, CallDevToolsProtocolMethodCompletedHandler, ContainsFullScreenElementChangedEventHandler, ContextMenuRequestedEventHandler,
     DevToolsProtocolEventReceivedEventHandler, DocumentTitleChangedEventHandler, FocusChangedEventHandler, HistoryChangedEventHandler, NavigationCompletedEventHandler, NavigationStartingEventHandler, ProcessFailedEventHandler,
     SourceChangedEventHandler, WindowCloseRequestedEventHandler,
 };
@@ -25,6 +25,8 @@ struct Inner {
     loading: Cell<bool>,
     visible: Cell<bool>,
     focused: Cell<bool>,
+    /// Alamat yang sedang dituju, untuk membedakan halaman dari isinya.
+    going: RefCell<String>,
     /// Klik keberapa yang terakhir ditekan; pelepasannya harus menyebut angka yang sama.
     clicks: Cell<u32>,
 }
@@ -55,6 +57,26 @@ impl View {
     }
     pub fn back(&self) {
         self.step(-1);
+    }
+    /// Tinggalkan halaman yang ditahan; Edge sudah mencatatnya sebagai halaman gagal.
+    pub fn leave(&self) {
+        if self.can_go_back() {
+            self.step(-1);
+        } else {
+            self.load("about:blank");
+        }
+    }
+    /// Izinnya dicabut: Edge harus bertanya lagi.
+    pub fn distrust(&self) {
+        let Ok(core) = self.0.core.cast::<ICoreWebView2_14>() else { return self.reload() };
+        let weak = Rc::downgrade(&self.0);
+        let done = ClearServerCertificateErrorActionsCompletedHandler::create(Box::new(move |_| {
+            if let Some(view) = weak.upgrade().map(View) {
+                view.reload();
+            }
+            Ok(())
+        }));
+        let _ = unsafe { core.ClearServerCertificateErrorActions(&done) };
     }
     pub fn forward(&self) {
         self.step(1);
@@ -200,6 +222,9 @@ pub fn install(window: &WebviewWindow) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Tidak perlu apa-apa: Edge bertanya lagi saat halamannya dimuat ulang, dan jawabannya sudah tersimpan.
+pub fn trust(_: &certificates::Blocked) {}
+
 /// Penuhi jendela dengan tab yang videonya sedang layar penuh.
 fn fill(handle: &AppHandle) {
     let Some(view) = FULL.with_borrow(Clone::clone).and_then(|tab| view(&tab)) else { return };
@@ -290,7 +315,7 @@ fn open(handle: &AppHandle, tab: &str, environment: Option<ICoreWebView2Environm
         kept.get_or_insert_with(|| web.environment());
     });
     let core = web.webview();
-    let view = View(Rc::new(Inner { web, core, loading: Cell::new(false), visible: Cell::new(false), focused: Cell::new(false), clicks: Cell::new(1) }));
+    let view = View(Rc::new(Inner { web, core, loading: Cell::new(false), visible: Cell::new(false), focused: Cell::new(false), going: RefCell::default(), clicks: Cell::new(1) }));
     let _ = listen(handle, tab, &view);
     view.place(AREA.get());
     VIEWS.with_borrow_mut(|views| views.push((tab.into(), view.clone())));
@@ -314,7 +339,53 @@ fn listen(handle: &AppHandle, tab: &str, view: &View) -> windows::core::Result<(
     let token = &mut 0;
     // SAFETY: semua penangan ini dipanggil di thread jendela, dan argumennya hidup selama dipanggil.
     unsafe {
-        core.add_NavigationStarting(&NavigationStartingEventHandler::create(Box::new(move |_, _| Ok(a(Some(true))))), token)?;
+        let (going, id) = (weak.clone(), tab.to_string());
+        core.add_NavigationStarting(
+            &NavigationStartingEventHandler::create(Box::new(move |_, args| {
+                let mut url = PWSTR::null();
+                if let (Some(args), Some(view)) = (args, going.upgrade()) {
+                    args.Uri(&mut url)?;
+                    view.going.replace(take_pwstr(url));
+                }
+                certificates::clear(&id);
+                a(Some(true));
+                Ok(())
+            })),
+            token,
+        )?;
+        if let Ok(core) = core.cast::<ICoreWebView2_14>() {
+            let (app, id, weak) = (handle.clone(), tab.to_string(), weak.clone());
+            core.add_ServerCertificateErrorDetected(
+                &ServerCertificateErrorDetectedEventHandler::create(Box::new(move |_, args| {
+                    let Some(args) = args else { return Ok(()) };
+                    let (mut url, mut pem, mut status) = (PWSTR::null(), PWSTR::null(), COREWEBVIEW2_WEB_ERROR_STATUS::default());
+                    args.RequestUri(&mut url)?;
+                    args.ServerCertificate()?.ToPemEncoding(&mut pem)?;
+                    args.ErrorStatus(&mut status)?;
+                    let (url, pem) = (take_pwstr(url), take_pwstr(pem));
+                    if certificates::trusted(&app, &url, &pem) {
+                        return args.SetAction(COREWEBVIEW2_SERVER_CERTIFICATE_ERROR_ACTION_ALWAYS_ALLOW);
+                    }
+                    args.SetAction(COREWEBVIEW2_SERVER_CERTIFICATE_ERROR_ACTION_CANCEL)?;
+                    let Some(view) = weak.upgrade().map(View) else { return Ok(()) };
+                    let going = view.0.going.borrow().clone();
+                    if going.split('#').next() == url.split('#').next() {
+                        let reason = match status {
+                            COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_COMMON_NAME_IS_INCORRECT => "name",
+                            COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_EXPIRED => "expired",
+                            COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_REVOKED => "revoked",
+                            COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_IS_INVALID => "unknown",
+                            _ => "invalid",
+                        };
+                        certificates::block(&id, &going, pem, vec![reason]);
+                        view.0.loading.set(false);
+                        changed(&app, &id, &view);
+                    }
+                    Ok(())
+                })),
+                token,
+            )?;
+        }
         core.add_NavigationCompleted(&NavigationCompletedEventHandler::create(Box::new(move |_, _| Ok(b(Some(false))))), token)?;
         core.add_SourceChanged(&SourceChangedEventHandler::create(Box::new(move |_, _| Ok(c(None)))), token)?;
         core.add_DocumentTitleChanged(&DocumentTitleChangedEventHandler::create(Box::new(move |_, _| Ok(d(None)))), token)?;

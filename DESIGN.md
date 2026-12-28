@@ -251,6 +251,7 @@ Bagian ini mencatat perbedaan yang disengaja dari prototipe. Bila bertentangan d
 - **Tidak ada lagi simulasi.** Semua data berasal dari pi, Git, dan berkas di komputer. Penanda "simulasi" dihapus.
 - **Tombol kirim** berubah menjadi Hentikan selama Pi bekerja. Enter tetap mengirim arahan tambahan, yang tampil sebagai antrean di atas kolom pesan.
 - **Proses kerja Pi** (`Steps` di Thread.tsx) dilipat jadi satu baris di mode sederhana, yang bawaan. Izin, penolakan, dan perubahan file tidak pernah dilipat. Mode lengkap ada di Tampilan.
+- **Peringatan sertifikat** (`.certificate`, Browser.tsx) menggantikan halaman yang ditahan `browser/certificates.rs`. Di jaringan lokal tombol utamanya "Tetap buka"; untuk situs internet, atau sertifikat yang berubah, segelnya merah dan tombolnya biasa. Situs yang dibuka dengan izin ditandai perisai kuning di bilah alamat.
 - **Kartu tool** memakai `.codeCard`. Edit, tulis, dan terminal terbuka; tool baca terlipat. Tombol izin berada tepat di bawah kartu yang memintanya.
 - **Tema terang memakai pemandangan siang** (`siang.webp`, `awan.webp`, `matahari.png`, `burung.png`), diwarnai ulang dari `senja.png` supaya bentuknya sama. Lapisannya: langit, matahari, awan, burung, daratan, lalu kelopak. Sapaannya ikut menjadi "Selamat siang". Mematikan Animasi menghentikan semuanya.
 - **Lonceng di kanan atas** mengumpulkan pesan extension. Yang tetap muncul sebagai pemberitahuan: error, peringatan selagi bekerja, dan jawaban perintah extension yang diketik pengguna.
